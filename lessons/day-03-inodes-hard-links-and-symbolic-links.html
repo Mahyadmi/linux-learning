@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 3: Inodes, hard links and symbolic links · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-03-inodes-hard-links-and-symbolic-links">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 1 · Day 3</p><h1>Inodes, hard links and symbolic links</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Foundations</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A directory maps names to inode numbers. An inode holds file metadata and references to contents. Two hard links share an inode on one filesystem. A symbolic link has its own inode and stores a path.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Compare inode numbers and file types → Count names linked to the file → Inspect the symbolic target"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Compare inode numbers and file</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">types</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="129" fill="#1b2333" font-size="15" font-weight="700">Count names linked to the file</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="214" fill="#1b2333" font-size="15" font-weight="700">Inspect the symbolic target</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Compare inode numbers and file types</h3><pre><code>ls -li report alias shortcut</code></pre><p class="small">Example result</p><pre><code>418 report, 418 alias, 419 shortcut</code></pre><h3>2. Count names linked to the file</h3><pre><code>stat -c &#x27;%h %n&#x27; report</code></pre><p class="small">Example result</p><pre><code>2 report</code></pre><h3>3. Inspect the symbolic target</h3><pre><code>readlink shortcut</code></pre><p class="small">Example result</p><pre><code>report</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>The first character in ls -l describes file type. The link count column belongs to the listed inode. GNU stat follows a symbolic link only when asked with -L. Compare stat and stat -L on shortcut to see both objects.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A release script replaced report and the hard-linked alias still shows old data.</strong></p><details><summary>Work through the diagnosis</summary><p>Writing through an existing name edits the shared inode. Renaming a newly written file over that name changes the directory entry instead. The alias keeps the previous inode while the symlink resolves the new report. Compare device and inode together when crossing mounts.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Run printf &#x27;old\n&#x27; &gt; report, ln report alias and ln -s report shortcut. Write new into a separate file called next. Run mv next report. Compare cat and ls -li for all three names.</p><details><summary>Check your work</summary><p>The alias still returns old. Both report and shortcut return new. The original inode now has one hard link. Recreate the alias only if it should track this specific new inode.</p></details><p><a href="../labs/#week1">Week 1 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>When would you choose a symlink for a release?</h3><blockquote>I’d use it when future lookups should follow a replaceable name. I’d also verify how the application reopens its files because changing the link cannot move an already open handle.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Compare inode numbers and file types. Which command fits?</p><button class="opt">stat -c &#x27;%h %n&#x27; report</button><button class="opt" data-right>ls -li report alias shortcut</button><button class="opt">readlink shortcut</button><div class="why" aria-live="polite">In the example, the result is “418 report, 418 alias, 419 shortcut”.</div></div>
+<div class="q"><p>2. Count names linked to the file. Which command fits?</p><button class="opt">ls -li report alias shortcut</button><button class="opt" data-right>stat -c &#x27;%h %n&#x27; report</button><button class="opt">readlink shortcut</button><div class="why" aria-live="polite">In the example, the result is “2 report”.</div></div>
+<div class="q"><p>3. Inspect the symbolic target. Which command fits?</p><button class="opt" data-right>readlink shortcut</button><button class="opt">ls -li report alias shortcut</button><button class="opt">stat -c &#x27;%h %n&#x27; report</button><div class="why" aria-live="polite">In the example, the result is “report”.</div></div>
+<div class="q"><p>4. What must hard links share?</p><button class="opt" data-right>Filesystem and inode</button><button class="opt">Only a parent directory</button><button class="opt">Only file size</button><div class="why" aria-live="polite">An inode number has meaning within its own filesystem.</div></div>
+<div class="q"><p>5. Which sample result goes with ls -li report alias shortcut?</p><button class="opt">2 report</button><button class="opt" data-right>418 report, 418 alias, 419 shortcut</button><button class="opt">report</button><div class="why" aria-live="polite">Compare inode numbers and file types.</div></div>
+<div class="q"><p>6. Which sample result goes with stat -c &#x27;%h %n&#x27; report?</p><button class="opt">report</button><button class="opt" data-right>2 report</button><button class="opt">418 report, 418 alias, 419 shortcut</button><div class="why" aria-live="polite">Count names linked to the file.</div></div>
+<div class="q"><p>7. Which sample result goes with readlink shortcut?</p><button class="opt">418 report, 418 alias, 419 shortcut</button><button class="opt">2 report</button><button class="opt" data-right>report</button><div class="why" aria-live="polite">Inspect the symbolic target.</div></div>
+<div class="q"><p>8. Preview · Day 5. Which location fits a Unix socket rebuilt on startup?</p><button class="opt">/etc/reporter</button><button class="opt" data-right>/run/reporter</button><button class="opt">/usr/share/doc</button><div class="why" aria-live="polite">The socket belongs to a running instance.</div></div>
+<div class="q"><p>9. Preview · Day 4. Which ordering combines both streams?</p><button class="opt">2&gt;&amp;1 &gt;log</button><button class="opt">&gt;log 2&gt;errors</button><button class="opt" data-right>&gt;log 2&gt;&amp;1</button><div class="why" aria-live="polite">Redirect normal output before duplicating its destination.</div></div>
+<div class="q"><p>10. Review · Day 1. Which value can two different containers share?</p><button class="opt">All installed packages</button><button class="opt">All files in /etc</button><button class="opt" data-right>Running kernel release</button><div class="why" aria-live="polite">Containers on one Linux host normally share its kernel.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man7/inode.7.html">inode.7 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-02-absolute-paths-relative-paths-and-symlinks.html">← Day 2: Absolute paths, relative paths and symlinks</a>
+<a href="day-04-streams-redirection-and-file-descriptors.html">Day 4: Streams, redirection and file descriptors →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

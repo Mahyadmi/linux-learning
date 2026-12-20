@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 9: Finding files and handling unusual names · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-09-finding-files-and-handling-unusual-names">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 2 · Day 9</p><h1>Finding files and handling unusual names</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Bash</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>find walks a directory tree and evaluates an expression for each entry. Restrict the starting path, type and name before adding any action. Passing names as arguments preserves spaces and embedded newlines.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="List regular files with a log suffix → Find files larger than one mebibyte → Batch matching names into a byte count"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">List regular files with a log</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">suffix</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Find files larger than one</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">mebibyte</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Batch matching names into a byte</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">count</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. List regular files with a log suffix</h3><pre><code>find . -type f -name &#x27;*.log&#x27;</code></pre><p class="small">Example result</p><pre><code>./old log.log</code></pre><h3>2. Find files larger than one mebibyte</h3><pre><code>find . -type f -size +1M</code></pre><p class="small">Example result</p><pre><code>./archive.bin</code></pre><h3>3. Batch matching names into a byte count</h3><pre><code>find . -type f -name &#x27;*.log&#x27; -exec wc -c {} +</code></pre><p class="small">Example result</p><pre><code>12 ./old log.log</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>The plus sign in -exec ends the action and permits several paths per invocation. A quoted semicolon runs once per match instead. A file exactly 1 MiB does not satisfy +1M. A file one byte larger does because GNU find rounds up in the requested units.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A cleanup preview missed logs in nested directories.</strong></p><details><summary>Work through the diagnosis</summary><p>If Bash expands an unquoted wildcard first, find receives filenames instead of the intended pattern. Quote the pattern. Review the printed selection before changing anything. A time predicate such as -mtime +1 uses completed 24-hour periods, which differs from a calendar date.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Run mkdir nested and touch &#x27;nested/old log.log&#x27; main.log. Compare a quoted pattern with an unquoted one and count bytes using the last command.</p><details><summary>Check your work</summary><p>The quoted pattern matches both levels. An unquoted pattern can be replaced by the top-level name. Passing paths directly to wc preserves the space without splitting it.</p></details><p><a href="../labs/#week2">Week 2 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>Why use find with an argument list instead of parsing ls?</h3><blockquote>I want the programme to receive each original path intact. Passing matched names directly avoids interpreting whitespace or display formatting as separators.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. List regular files with a log suffix. Which command fits?</p><button class="opt">find . -type f -name &#x27;*.log&#x27; -exec wc -c {} +</button><button class="opt" data-right>find . -type f -name &#x27;*.log&#x27;</button><button class="opt">find . -type f -size +1M</button><div class="why" aria-live="polite">In the example, the result is “./old log.log”.</div></div>
+<div class="q"><p>2. Find files larger than one mebibyte. Which command fits?</p><button class="opt">find . -type f -name &#x27;*.log&#x27;</button><button class="opt">find . -type f -name &#x27;*.log&#x27; -exec wc -c {} +</button><button class="opt" data-right>find . -type f -size +1M</button><div class="why" aria-live="polite">In the example, the result is “./archive.bin”.</div></div>
+<div class="q"><p>3. Batch matching names into a byte count. Which command fits?</p><button class="opt" data-right>find . -type f -name &#x27;*.log&#x27; -exec wc -c {} +</button><button class="opt">find . -type f -name &#x27;*.log&#x27;</button><button class="opt">find . -type f -size +1M</button><div class="why" aria-live="polite">In the example, the result is “12 ./old log.log”.</div></div>
+<div class="q"><p>4. Why quote the wildcard?</p><button class="opt">Follow all symlinks</button><button class="opt" data-right>Let find evaluate it at each level</button><button class="opt">Make the search case insensitive</button><div class="why" aria-live="polite">The shell would otherwise expand it before find starts.</div></div>
+<div class="q"><p>5. Which sample result goes with find . -type f -name &#x27;*.log&#x27;?</p><button class="opt">12 ./old log.log</button><button class="opt">./archive.bin</button><button class="opt" data-right>./old log.log</button><div class="why" aria-live="polite">List regular files with a log suffix.</div></div>
+<div class="q"><p>6. Which sample result goes with find . -type f -size +1M?</p><button class="opt" data-right>./archive.bin</button><button class="opt">./old log.log</button><button class="opt">12 ./old log.log</button><div class="why" aria-live="polite">Find files larger than one mebibyte.</div></div>
+<div class="q"><p>7. Which sample result goes with find . -type f -name &#x27;*.log&#x27; -exec wc -c {} +?</p><button class="opt">./archive.bin</button><button class="opt" data-right>12 ./old log.log</button><button class="opt">./old log.log</button><div class="why" aria-live="polite">Batch matching names into a byte count.</div></div>
+<div class="q"><p>8. Review · Day 5. Which location fits a Unix socket rebuilt on startup?</p><button class="opt" data-right>/run/reporter</button><button class="opt">/usr/share/doc</button><button class="opt">/etc/reporter</button><div class="why" aria-live="polite">The socket belongs to a running instance.</div></div>
+<div class="q"><p>9. Review · Day 2. Where does a relative symlink target begin?</p><button class="opt">Always in the home directory</button><button class="opt">Always at the filesystem root</button><button class="opt" data-right>In the directory containing the link</button><div class="why" aria-live="polite">Moving the link can therefore change what it resolves to.</div></div>
+<div class="q"><p>10. Review · Day 4. Which ordering combines both streams?</p><button class="opt">2&gt;&amp;1 &gt;log</button><button class="opt" data-right>&gt;log 2&gt;&amp;1</button><button class="opt">&gt;log 2&gt;errors</button><div class="why" aria-live="polite">Redirect normal output before duplicating its destination.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/find.1.html">find.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-08-text-processing-with-sed-awk-and-sort.html">← Day 8: Text processing with sed, awk and sort</a>
+<a href="day-10-pipelines-and-reliable-exit-handling.html">Day 10: Pipelines and reliable exit handling →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 48: Time synchronisation and incident timelines · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-48-time-synchronisation-and-incident-timelines">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 10 · Day 48</p><h1>Time synchronisation and incident timelines</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Monitoring</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A timestamp represents an instant only when its timezone is understood. Wall clocks can jump when corrected. Monotonic time is better for elapsed intervals within a boot. Normalise logs to UTC before comparing hosts.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Print the current UTC timestamp → Review local zone and synchronisation state → Compare journal events relative to this boot"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="44" fill="#1b2333" font-size="15" font-weight="700">Print the current UTC timestamp</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Review local zone and</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">synchronisation state</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Compare journal events relative</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">to this boot</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Print the current UTC timestamp</h3><pre><code>date -u &#x27;+%FT%TZ&#x27;</code></pre><p class="small">Example result</p><pre><code>2026-07-01T09:00:00Z</code></pre><h3>2. Review local zone and synchronisation state</h3><pre><code>timedatectl status</code></pre><p class="small">Example result</p><pre><code>Europe/London, synchronised yes</code></pre><h3>3. Compare journal events relative to this boot</h3><pre><code>journalctl -b -o short-monotonic -n 5</code></pre><p class="small">Example result</p><pre><code>120.5 then 122.0 seconds</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>UTC is an instant reference. A named zone includes rules for historical offset changes, whereas a fixed numeric offset describes one instant. For recurring work record the named zone, and for incident evidence retain the timestamp with its offset.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>One host reports 10:00 and another 09:00 for the same request.</strong></p><details><summary>Work through the diagnosis</summary><p>A UK summer timestamp with offset +01:00 and a UTC timestamp can represent the same instant. Check numeric offsets and actual clock synchronisation separately. Monotonic values reset across boots and cannot be compared directly between machines.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Convert 10:03:10+01:00 and 09:03:13Z to UTC. Compare with two monotonic readings 120.5 and 122.0 from the same boot. Explain the assumptions behind each duration.</p><details><summary>Check your work</summary><p>The UTC readings differ by three seconds if the clocks agree. The monotonic interval is 1.5 seconds. Log buffering and clock skew can still affect cross-host ordering.</p></details><p><a href="../labs/#week10">Week 10 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>What would you preserve in a cross-host timeline?</h3><blockquote>I’d keep original offsets, synchronisation evidence and normalised UTC instants. I’d use monotonic values only for durations within a shared boot.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Print the current UTC timestamp. Which command fits?</p><button class="opt" data-right>date -u &#x27;+%FT%TZ&#x27;</button><button class="opt">timedatectl status</button><button class="opt">journalctl -b -o short-monotonic -n 5</button><div class="why" aria-live="polite">In the example, the result is “2026-07-01T09:00:00Z”.</div></div>
+<div class="q"><p>2. Review local zone and synchronisation state. Which command fits?</p><button class="opt" data-right>timedatectl status</button><button class="opt">journalctl -b -o short-monotonic -n 5</button><button class="opt">date -u &#x27;+%FT%TZ&#x27;</button><div class="why" aria-live="polite">In the example, the result is “Europe/London, synchronised yes”.</div></div>
+<div class="q"><p>3. Compare journal events relative to this boot. Which command fits?</p><button class="opt">timedatectl status</button><button class="opt" data-right>journalctl -b -o short-monotonic -n 5</button><button class="opt">date -u &#x27;+%FT%TZ&#x27;</button><div class="why" aria-live="polite">In the example, the result is “120.5 then 122.0 seconds”.</div></div>
+<div class="q"><p>4. Which pair can measure elapsed time directly?</p><button class="opt">Uptime counters across reboots</button><button class="opt">Local timestamps without zones on different hosts</button><button class="opt" data-right>Monotonic readings from one boot</button><div class="why" aria-live="polite">The readings share an origin and avoid wall-clock corrections.</div></div>
+<div class="q"><p>5. Which sample result goes with date -u &#x27;+%FT%TZ&#x27;?</p><button class="opt">Europe/London, synchronised yes</button><button class="opt" data-right>2026-07-01T09:00:00Z</button><button class="opt">120.5 then 122.0 seconds</button><div class="why" aria-live="polite">Print the current UTC timestamp.</div></div>
+<div class="q"><p>6. Which sample result goes with timedatectl status?</p><button class="opt">120.5 then 122.0 seconds</button><button class="opt" data-right>Europe/London, synchronised yes</button><button class="opt">2026-07-01T09:00:00Z</button><div class="why" aria-live="polite">Review local zone and synchronisation state.</div></div>
+<div class="q"><p>7. Which sample result goes with journalctl -b -o short-monotonic -n 5?</p><button class="opt" data-right>120.5 then 122.0 seconds</button><button class="opt">Europe/London, synchronised yes</button><button class="opt">2026-07-01T09:00:00Z</button><div class="why" aria-live="polite">Compare journal events relative to this boot.</div></div>
+<div class="q"><p>8. Review · Day 45. Which field is first in a standard user cron entry?</p><button class="opt">Day of week</button><button class="opt" data-right>Minute</button><button class="opt">Hour</button><div class="why" aria-live="polite">The five fields begin with minute and hour.</div></div>
+<div class="q"><p>9. Review · Day 39. Which IPv4 binding confines access to loopback?</p><button class="opt" data-right>127.0.0.1</button><button class="opt">192.0.2.70</button><button class="opt">0.0.0.0</button><div class="why" aria-live="polite">The loopback range refers to local networking.</div></div>
+<div class="q"><p>10. Review · Day 47. What best proves the writer reopened its log?</p><button class="opt" data-right>A new event appears in the new file</button><button class="opt">A new filename exists</button><button class="opt">The old file has a date suffix</button><div class="why" aria-live="polite">A fresh event tests the live write path.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/timedatectl.1.html">timedatectl.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-47-log-rotation-and-retention.html">← Day 47: Log rotation and retention</a>
+<a href="day-49-disk-i-o-counters-and-latency.html">Day 49: Disk I/O counters and latency →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

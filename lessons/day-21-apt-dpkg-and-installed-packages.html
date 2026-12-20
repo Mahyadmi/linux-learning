@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 21: APT, dpkg and installed packages · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-21-apt-dpkg-and-installed-packages">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 5 · Day 21</p><h1>APT, dpkg and installed packages</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Packages</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>APT resolves dependencies using repository metadata. dpkg maintains local package records and unpacks packages. An available version is only a candidate until the system installs it. Start by separating installed state from repository information.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="List the locally installed shell package → Read the local package version → Compare installed and candidate versions"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">List the locally installed shell</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">package</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="129" fill="#1b2333" font-size="15" font-weight="700">Read the local package version</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Compare installed and candidate</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">versions</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. List the locally installed shell package</h3><pre><code>apt list --installed bash</code></pre><p class="small">Example result</p><pre><code>bash/stable,now 5.2 amd64</code></pre><h3>2. Read the local package version</h3><pre><code>dpkg-query -W bash</code></pre><p class="small">Example result</p><pre><code>bash 5.2</code></pre><h3>3. Compare installed and candidate versions</h3><pre><code>apt-cache policy bash</code></pre><p class="small">Example result</p><pre><code>Installed 5.2, Candidate 5.2</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>A Debian version can contain an epoch before a colon and a packaging revision after a hyphen. Use dpkg --compare-versions with its documented operators for scripts. Lexical sorting can place 1.10 before 1.9 even though the package comparator orders them differently.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A colleague refreshed the package index and expected the application to change.</strong></p><details><summary>Work through the diagnosis</summary><p>Refreshing metadata updates the local view of available packages. Installing changes is a separate operation. Record the distribution release and repository origin alongside the version because distributions can backport fixes without switching to a new upstream series.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Choose bash and coreutils. Record both installed versions and candidates. Find a package in the index that is absent locally. Compare the result with a package name missing from the index.</p><details><summary>Check your work</summary><p>A known but absent package can show Installed as none with a candidate. An unknown name may have no policy record. Check repository coverage and index age before drawing conclusions.</p></details><p><a href="../labs/#week5">Week 5 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>Why can two servers on the same release have different packages?</h3><blockquote>I’d compare repository configuration, index age, selected architecture, effective policy and installation history before attributing the difference to a fault.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. List the locally installed shell package. Which command fits?</p><button class="opt">apt-cache policy bash</button><button class="opt" data-right>apt list --installed bash</button><button class="opt">dpkg-query -W bash</button><div class="why" aria-live="polite">In the example, the result is “bash/stable,now 5.2 amd64”.</div></div>
+<div class="q"><p>2. Read the local package version. Which command fits?</p><button class="opt">apt list --installed bash</button><button class="opt" data-right>dpkg-query -W bash</button><button class="opt">apt-cache policy bash</button><div class="why" aria-live="polite">In the example, the result is “bash 5.2”.</div></div>
+<div class="q"><p>3. Compare installed and candidate versions. Which command fits?</p><button class="opt" data-right>apt-cache policy bash</button><button class="opt">dpkg-query -W bash</button><button class="opt">apt list --installed bash</button><div class="why" aria-live="polite">In the example, the result is “Installed 5.2, Candidate 5.2”.</div></div>
+<div class="q"><p>4. Which command reads the local package record directly?</p><button class="opt">apt-cache search bash</button><button class="opt">uname -r</button><button class="opt" data-right>dpkg-query -W bash</button><div class="why" aria-live="polite">dpkg-query consults the installed package database.</div></div>
+<div class="q"><p>5. Which sample result goes with apt list --installed bash?</p><button class="opt">Installed 5.2, Candidate 5.2</button><button class="opt">bash 5.2</button><button class="opt" data-right>bash/stable,now 5.2 amd64</button><div class="why" aria-live="polite">List the locally installed shell package.</div></div>
+<div class="q"><p>6. Which sample result goes with dpkg-query -W bash?</p><button class="opt">bash/stable,now 5.2 amd64</button><button class="opt">Installed 5.2, Candidate 5.2</button><button class="opt" data-right>bash 5.2</button><div class="why" aria-live="polite">Read the local package version.</div></div>
+<div class="q"><p>7. Which sample result goes with apt-cache policy bash?</p><button class="opt" data-right>Installed 5.2, Candidate 5.2</button><button class="opt">bash 5.2</button><button class="opt">bash/stable,now 5.2 amd64</button><div class="why" aria-live="polite">Compare installed and candidate versions.</div></div>
+<div class="q"><p>8. Review · Day 13. Which group digit allows listing and traversal without edits?</p><button class="opt" data-right>5</button><button class="opt">6</button><button class="opt">4</button><div class="why" aria-live="polite">Read contributes four and search contributes one.</div></div>
+<div class="q"><p>9. Review · Day 15. Whose access does the mask limit here?</p><button class="opt">The file owner entry</button><button class="opt" data-right>Named user alex</button><button class="opt">The other entry</button><div class="why" aria-live="polite">Named users belong to the masked permission class.</div></div>
+<div class="q"><p>10. Review · Day 16. Which state indicates an exited child awaiting collection?</p><button class="opt">R</button><button class="opt">S</button><button class="opt" data-right>Z</button><div class="why" aria-live="polite">The kernel retains exit details until a parent collects them.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://manpages.debian.org/bookworm/apt/apt.8.en.html">apt.8 · manpages.debian.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-20-memory-page-cache-and-swap-activity.html">← Day 20: Memory, page cache and swap activity</a>
+<a href="day-22-repositories-metadata-and-dependencies.html">Day 22: Repositories, metadata and dependencies →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

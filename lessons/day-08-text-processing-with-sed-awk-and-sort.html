@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 8: Text processing with sed, awk and sort · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-08-text-processing-with-sed-awk-and-sort">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 2 · Day 8</p><h1>Text processing with sed, awk and sort</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Bash</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Treat a log as records with fields. sed performs streaming edits. awk can compare fields numerically and keep totals. Sorting a chosen field before counting groups equal records together.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Preview the first two records → Select service names for server errors → Count requests by service"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="44" fill="#1b2333" font-size="15" font-weight="700">Preview the first two records</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Select service names for server</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">errors</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="214" fill="#1b2333" font-size="15" font-weight="700">Count requests by service</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Preview the first two records</h3><pre><code>sed -n &#x27;1,2p&#x27; access</code></pre><p class="small">Example result</p><pre><code>web 200 40 and api 503 80</code></pre><h3>2. Select service names for server errors</h3><pre><code>awk &#x27;$2 &gt;= 500 {print $1}&#x27; access</code></pre><p class="small">Example result</p><pre><code>api and api</code></pre><h3>3. Count requests by service</h3><pre><code>awk &#x27;{print $1}&#x27; access | sort | uniq -c</code></pre><p class="small">Example result</p><pre><code>2 api and 1 web</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>With awk the default field separator treats runs of whitespace as one separator. NR counts records and NF counts fields on the current record. Check NF == 3 before calculating an average. Count malformed records separately instead of silently treating a missing duration as zero.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>An operator reports that uniq counted the same service twice.</strong></p><details><summary>Work through the diagnosis</summary><p>uniq collapses adjacent equal lines. Sorting first groups repeated values, even when requests arrive interleaved. Extract the intended key before sorting. The whitespace splitting here assumes service names contain no spaces and each record has the same schema.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Create access with printf &#x27;web 200 40\napi 503 80\napi 500 120\n&#x27; &gt; access. Write an awk expression for mean latency of failed requests. Add a zero-match branch.</p><details><summary>Check your work</summary><p>Use awk &#x27;$2 &gt;= 500 {s+=$3; n++} END {if(n) print s/n; else print &quot;none&quot;}&#x27; access. The two error durations average 100. Guard against division by zero when changing the filter.</p></details><p><a href="../labs/#week2">Week 2 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How do you know an average from logs is trustworthy?</h3><blockquote>I’d validate the record shape, units and numeric fields. I’d publish the contributing count and rejected count alongside the result.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Preview the first two records. Which command fits?</p><button class="opt" data-right>sed -n &#x27;1,2p&#x27; access</button><button class="opt">awk &#x27;$2 &gt;= 500 {print $1}&#x27; access</button><button class="opt">awk &#x27;{print $1}&#x27; access | sort | uniq -c</button><div class="why" aria-live="polite">In the example, the result is “web 200 40 and api 503 80”.</div></div>
+<div class="q"><p>2. Select service names for server errors. Which command fits?</p><button class="opt" data-right>awk &#x27;$2 &gt;= 500 {print $1}&#x27; access</button><button class="opt">sed -n &#x27;1,2p&#x27; access</button><button class="opt">awk &#x27;{print $1}&#x27; access | sort | uniq -c</button><div class="why" aria-live="polite">In the example, the result is “api and api”.</div></div>
+<div class="q"><p>3. Count requests by service. Which command fits?</p><button class="opt">awk &#x27;$2 &gt;= 500 {print $1}&#x27; access</button><button class="opt" data-right>awk &#x27;{print $1}&#x27; access | sort | uniq -c</button><button class="opt">sed -n &#x27;1,2p&#x27; access</button><div class="why" aria-live="polite">In the example, the result is “2 api and 1 web”.</div></div>
+<div class="q"><p>4. Which records does uniq combine?</p><button class="opt">All records anywhere in a file</button><button class="opt">All records with equal length</button><button class="opt" data-right>Adjacent equal records</button><div class="why" aria-live="polite">Order determines whether duplicates meet.</div></div>
+<div class="q"><p>5. Which sample result goes with sed -n &#x27;1,2p&#x27; access?</p><button class="opt">api and api</button><button class="opt">2 api and 1 web</button><button class="opt" data-right>web 200 40 and api 503 80</button><div class="why" aria-live="polite">Preview the first two records.</div></div>
+<div class="q"><p>6. Which sample result goes with awk &#x27;$2 &gt;= 500 {print $1}&#x27; access?</p><button class="opt">2 api and 1 web</button><button class="opt">web 200 40 and api 503 80</button><button class="opt" data-right>api and api</button><div class="why" aria-live="polite">Select service names for server errors.</div></div>
+<div class="q"><p>7. Which sample result goes with awk &#x27;{print $1}&#x27; access | sort | uniq -c?</p><button class="opt">web 200 40 and api 503 80</button><button class="opt">api and api</button><button class="opt" data-right>2 api and 1 web</button><div class="why" aria-live="polite">Count requests by service.</div></div>
+<div class="q"><p>8. Review · Day 2. Where does a relative symlink target begin?</p><button class="opt">Always in the home directory</button><button class="opt">Always at the filesystem root</button><button class="opt" data-right>In the directory containing the link</button><div class="why" aria-live="polite">Moving the link can therefore change what it resolves to.</div></div>
+<div class="q"><p>9. Review · Day 6. Which form preserves one empty argument?</p><button class="opt" data-right>&quot;$name&quot;</button><button class="opt">$name</button><button class="opt">$@ without quotes</button><div class="why" aria-live="polite">Quoted expansion preserves an empty string as an argument.</div></div>
+<div class="q"><p>10. Review · Day 1. Which value can two different containers share?</p><button class="opt">All files in /etc</button><button class="opt">All installed packages</button><button class="opt" data-right>Running kernel release</button><div class="why" aria-live="polite">Containers on one Linux host normally share its kernel.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/sed.1.html">sed.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-07-searching-logs-with-grep-and-regular-expressions.html">← Day 7: Searching logs with grep and regular expressions</a>
+<a href="day-09-finding-files-and-handling-unusual-names.html">Day 9: Finding files and handling unusual names →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

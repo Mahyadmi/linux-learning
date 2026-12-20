@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 31: Block devices, partitions and filesystems · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-31-block-devices-partitions-and-filesystems">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 7 · Day 31</p><h1>Block devices, partitions and filesystems</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Storage</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A disk exposes blocks. A partition selects a range of blocks. A filesystem organises storage into files and directories. Additional layers such as logical volumes can sit between them. Trace the complete path before reasoning about capacity.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Display the block device tree → Inspect filesystem types and identifiers → Resolve an application path to its mount"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="44" fill="#1b2333" font-size="15" font-weight="700">Display the block device tree</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Inspect filesystem types and</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">identifiers</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Resolve an application path to</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">its mount</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Display the block device tree</h3><pre><code>lsblk -o NAME,TYPE,SIZE,MOUNTPOINTS</code></pre><p class="small">Example result</p><pre><code>vda 80G with vda2 40G mounted at /</code></pre><h3>2. Inspect filesystem types and identifiers</h3><pre><code>lsblk -f</code></pre><p class="small">Example result</p><pre><code>vda2 ext4 UUID abcd</code></pre><h3>3. Resolve an application path to its mount</h3><pre><code>findmnt -T /var/lib</code></pre><p class="small">Example result</p><pre><code>/dev/vda2 on /</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>Device names such as vda and nvme0n1 describe discovery, whereas a filesystem UUID identifies an on-disk filesystem. A cloned filesystem can duplicate an identifier. Confirm the device tree and size as well as the UUID before treating an identifier as unique.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A VM disk was expanded to 80 GiB but the application still sees 40 GiB.</strong></p><details><summary>Work through the diagnosis</summary><p>The parent device grew while the partition is still 40 GiB. A filesystem also has its own size. Other systems may add a physical volume, volume group and logical volume. Identify the first undersized layer and prepare a verified backup before any approved resize.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Draw an 80 GiB disk, a 40 GiB partition and a 40 GiB filesystem. Compare with a second case where the partition is 80 GiB and filesystem 40 GiB. Label the first limiting layer in each.</p><details><summary>Check your work</summary><p>The first is limited at the partition. The second reaches the filesystem before the size drops. Confirm filesystem type and supported growth method separately. This lab requires no disk edits.</p></details><p><a href="../labs/#week7">Week 7 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>Why should storage work begin at the application path?</h3><blockquote>That path identifies the mount the user actually depends on. I’d map it back through filesystem, volume and device layers before planning a resize.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Display the block device tree. Which command fits?</p><button class="opt">lsblk -f</button><button class="opt" data-right>lsblk -o NAME,TYPE,SIZE,MOUNTPOINTS</button><button class="opt">findmnt -T /var/lib</button><div class="why" aria-live="polite">In the example, the result is “vda 80G with vda2 40G mounted at /”.</div></div>
+<div class="q"><p>2. Inspect filesystem types and identifiers. Which command fits?</p><button class="opt" data-right>lsblk -f</button><button class="opt">findmnt -T /var/lib</button><button class="opt">lsblk -o NAME,TYPE,SIZE,MOUNTPOINTS</button><div class="why" aria-live="polite">In the example, the result is “vda2 ext4 UUID abcd”.</div></div>
+<div class="q"><p>3. Resolve an application path to its mount. Which command fits?</p><button class="opt">lsblk -f</button><button class="opt">lsblk -o NAME,TYPE,SIZE,MOUNTPOINTS</button><button class="opt" data-right>findmnt -T /var/lib</button><div class="why" aria-live="polite">In the example, the result is “/dev/vda2 on /”.</div></div>
+<div class="q"><p>4. What does a larger virtual disk alone establish?</p><button class="opt">A larger mounted directory everywhere</button><button class="opt">Automatic filesystem growth</button><button class="opt" data-right>More capacity at the device layer</button><div class="why" aria-live="polite">Every intermediate layer has its own allocation.</div></div>
+<div class="q"><p>5. Which sample result goes with lsblk -o NAME,TYPE,SIZE,MOUNTPOINTS?</p><button class="opt">vda2 ext4 UUID abcd</button><button class="opt" data-right>vda 80G with vda2 40G mounted at /</button><button class="opt">/dev/vda2 on /</button><div class="why" aria-live="polite">Display the block device tree.</div></div>
+<div class="q"><p>6. Which sample result goes with lsblk -f?</p><button class="opt">vda 80G with vda2 40G mounted at /</button><button class="opt" data-right>vda2 ext4 UUID abcd</button><button class="opt">/dev/vda2 on /</button><div class="why" aria-live="polite">Inspect filesystem types and identifiers.</div></div>
+<div class="q"><p>7. Which sample result goes with findmnt -T /var/lib?</p><button class="opt">vda2 ext4 UUID abcd</button><button class="opt">vda 80G with vda2 40G mounted at /</button><button class="opt" data-right>/dev/vda2 on /</button><div class="why" aria-live="polite">Resolve an application path to its mount.</div></div>
+<div class="q"><p>8. Review · Day 27. Which check tests current activity?</p><button class="opt">get-default</button><button class="opt" data-right>is-active</button><button class="opt">is-enabled</button><div class="why" aria-live="polite">Enablement describes activation configuration.</div></div>
+<div class="q"><p>9. Review · Day 30. Which setting supports a missed calendar activation?</p><button class="opt">Type=oneshot</button><button class="opt">After=network.target</button><button class="opt" data-right>Persistent=true</button><div class="why" aria-live="polite">The timer can remember the previous trigger across downtime.</div></div>
+<div class="q"><p>10. Review · Day 28. Why use Type=oneshot here?</p><button class="opt">It schedules daily execution</button><button class="opt" data-right>The command finishes a finite task</button><button class="opt">It keeps a server alive forever</button><div class="why" aria-live="polite">Completion of the command represents completion of the task.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man8/lsblk.8.html">lsblk.8 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-30-timers-dependencies-and-missed-jobs.html">← Day 30: Timers, dependencies and missed jobs</a>
+<a href="day-32-mount-points-and-hidden-files.html">Day 32: Mount points and hidden files →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

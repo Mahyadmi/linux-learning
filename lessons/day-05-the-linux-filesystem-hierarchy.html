@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 5: The Linux filesystem hierarchy · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-05-the-linux-filesystem-hierarchy">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 1 · Day 5</p><h1>The Linux filesystem hierarchy</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Foundations</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Locations communicate lifecycle. Host configuration usually lives in /etc, changing service data in /var/lib and volatile runtime files in /run. Separate mounts can give paths different capacity, availability and persistence.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Identify the mount backing service data → Check the runtime filesystem → Compare directory ownership and modes"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Identify the mount backing</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">service data</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="129" fill="#1b2333" font-size="15" font-weight="700">Check the runtime filesystem</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Compare directory ownership and</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">modes</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Identify the mount backing service data</h3><pre><code>findmnt -T /var/lib</code></pre><p class="small">Example result</p><pre><code>/ on /dev/vda2</code></pre><h3>2. Check the runtime filesystem</h3><pre><code>findmnt -T /run</code></pre><p class="small">Example result</p><pre><code>tmpfs on /run</code></pre><h3>3. Compare directory ownership and modes</h3><pre><code>ls -ld /etc /var/log</code></pre><p class="small">Example result</p><pre><code>root owns both directories</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>Use findmnt -T on the closest existing directory. If it reports / as the target for /var/lib, the directory shares root storage in that namespace. A separate mount for /var/log can fill even while root shows free space.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A service keeps its only copy of a work queue in /run. It disappears after a restart of the host.</strong></p><details><summary>Work through the diagnosis</summary><p>A memory-backed runtime directory is provisioned again at boot. Move durable state into a managed data directory and ensure ownership and backup coverage. Let the service recreate its socket and PID file each time it starts. A named path alone cannot prove durability.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Sketch a directory tree for a reporting service with configuration, reports, a socket, logs and a command installed locally. Inspect each proposed parent with findmnt -T. Record which items a restore must recover.</p><details><summary>Check your work</summary><p>Use /etc/reporter, /var/lib/reporter, /run/reporter, /var/log/reporter and /usr/local/bin. Back up configuration and durable records. Recreate volatile files during startup. Apply your retention policy to logs.</p></details><p><a href="../labs/#week1">Week 1 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>Which files would you restore after rebuilding a server?</h3><blockquote>I’d restore reviewed configuration and durable service data. I’d regenerate runtime files and verify the restored ownership and mount layout before starting the application.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Identify the mount backing service data. Which command fits?</p><button class="opt">ls -ld /etc /var/log</button><button class="opt">findmnt -T /run</button><button class="opt" data-right>findmnt -T /var/lib</button><div class="why" aria-live="polite">In the example, the result is “/ on /dev/vda2”.</div></div>
+<div class="q"><p>2. Check the runtime filesystem. Which command fits?</p><button class="opt" data-right>findmnt -T /run</button><button class="opt">findmnt -T /var/lib</button><button class="opt">ls -ld /etc /var/log</button><div class="why" aria-live="polite">In the example, the result is “tmpfs on /run”.</div></div>
+<div class="q"><p>3. Compare directory ownership and modes. Which command fits?</p><button class="opt">findmnt -T /run</button><button class="opt" data-right>ls -ld /etc /var/log</button><button class="opt">findmnt -T /var/lib</button><div class="why" aria-live="polite">In the example, the result is “root owns both directories”.</div></div>
+<div class="q"><p>4. Which location fits a Unix socket rebuilt on startup?</p><button class="opt">/usr/share/doc</button><button class="opt" data-right>/run/reporter</button><button class="opt">/etc/reporter</button><div class="why" aria-live="polite">The socket belongs to a running instance.</div></div>
+<div class="q"><p>5. Which sample result goes with findmnt -T /var/lib?</p><button class="opt">tmpfs on /run</button><button class="opt">root owns both directories</button><button class="opt" data-right>/ on /dev/vda2</button><div class="why" aria-live="polite">Identify the mount backing service data.</div></div>
+<div class="q"><p>6. Which sample result goes with findmnt -T /run?</p><button class="opt" data-right>tmpfs on /run</button><button class="opt">/ on /dev/vda2</button><button class="opt">root owns both directories</button><div class="why" aria-live="polite">Check the runtime filesystem.</div></div>
+<div class="q"><p>7. Which sample result goes with ls -ld /etc /var/log?</p><button class="opt">tmpfs on /run</button><button class="opt" data-right>root owns both directories</button><button class="opt">/ on /dev/vda2</button><div class="why" aria-live="polite">Compare directory ownership and modes.</div></div>
+<div class="q"><p>8. Review · Day 3. What must hard links share?</p><button class="opt" data-right>Filesystem and inode</button><button class="opt">Only a parent directory</button><button class="opt">Only file size</button><div class="why" aria-live="polite">An inode number has meaning within its own filesystem.</div></div>
+<div class="q"><p>9. Review · Day 4. Which ordering combines both streams?</p><button class="opt" data-right>&gt;log 2&gt;&amp;1</button><button class="opt">&gt;log 2&gt;errors</button><button class="opt">2&gt;&amp;1 &gt;log</button><div class="why" aria-live="polite">Redirect normal output before duplicating its destination.</div></div>
+<div class="q"><p>10. Review · Day 1. Which value can two different containers share?</p><button class="opt">All installed packages</button><button class="opt" data-right>Running kernel release</button><button class="opt">All files in /etc</button><div class="why" aria-live="polite">Containers on one Linux host normally share its kernel.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card lab">
+      <h2>Week 1 project · Trace a release switch</h2>
+      <p>A deployment changes current from v1 to v2. The support team expects every reader to see new. Trace which names actually change.</p><pre><code>current → releases/v1
+pinned is a hard link to releases/v1/report
+v1/report = old, v2/report = new</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week01</code>.</p><ol class="steps"><li>Draw the name-to-inode map before changing anything. Compare ls -li pinned current/report releases/*/report.</li><li>In the generated week01 directory only, use ln -sfn releases/v2 current. Read cat current/report and cat pinned separately.</li><li>Explain how to change the stable path back and why a running process could still hold the newer file.</li></ol><form data-answer="old"><label>What does pinned contain after the switch?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The hard link still names the original inode. The symbolic path now resolves to v2. Repoint current to releases/v1 to roll back future lookups. Existing open handles retain their previous objects.</p></details>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man7/hier.7.html">hier.7 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-04-streams-redirection-and-file-descriptors.html">← Day 4: Streams, redirection and file descriptors</a>
+<a href="day-06-bash-quoting-expansion-and-filenames.html">Day 6: Bash quoting, expansion and filenames →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

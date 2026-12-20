@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 32: Mount points and hidden files · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-32-mount-points-and-hidden-files">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 7 · Day 32</p><h1>Mount points and hidden files</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Storage</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A mount attaches a filesystem tree to a directory. Existing files under the mount point become hidden through that path while the mount is present. Processes in different mount namespaces can see different trees.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Find the mount covering the data path → Inspect the parent filesystem → Test whether this directory is itself mounted"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Find the mount covering the data</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">path</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="129" fill="#1b2333" font-size="15" font-weight="700">Inspect the parent filesystem</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Test whether this directory is</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">itself mounted</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Find the mount covering the data path</h3><pre><code>findmnt -T /srv/reports</code></pre><p class="small">Example result</p><pre><code>/dev/vdb1 on /srv/reports</code></pre><h3>2. Inspect the parent filesystem</h3><pre><code>findmnt -T /srv</code></pre><p class="small">Example result</p><pre><code>/dev/vda2 on /</code></pre><h3>3. Test whether this directory is itself mounted</h3><pre><code>mountpoint /srv/reports</code></pre><p class="small">Example result</p><pre><code>is a mountpoint</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>A bind mount presents an existing subtree at another location. Its presence does not imply a separate storage device. Compare the source, filesystem type and mount options. A mount can be read-only in one view while another path remains writable.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>Files written during a storage outage vanished as soon as the data mount returned.</strong></p><details><summary>Work through the diagnosis</summary><p>While the mount was absent the programme wrote to the underlying root directory. Restoring the mount covered those names. Pause new writes through an approved procedure and arrange a separate inspection of the underlying filesystem. Reconcile versions before copying anything.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Draw the visible contents of /srv/reports before a mount, during the mount and after a hypothetical unmount. Use files local.csv on root and volume.csv on the attached filesystem. Inspect findmnt on your lab root only.</p><details><summary>Check your work</summary><p>The visible filename switches from local.csv to volume.csv and back. Both can continue occupying space on separate filesystems. Add a startup check for the expected backing source.</p></details><p><a href="../labs/#week7">Week 7 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you prevent writes to fallback storage?</h3><blockquote>I’d make the required mount a startup dependency and verify its identity before publishing each batch. I’d alert if the path resolves to the root filesystem.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Find the mount covering the data path. Which command fits?</p><button class="opt">findmnt -T /srv</button><button class="opt">mountpoint /srv/reports</button><button class="opt" data-right>findmnt -T /srv/reports</button><div class="why" aria-live="polite">In the example, the result is “/dev/vdb1 on /srv/reports”.</div></div>
+<div class="q"><p>2. Inspect the parent filesystem. Which command fits?</p><button class="opt">mountpoint /srv/reports</button><button class="opt">findmnt -T /srv/reports</button><button class="opt" data-right>findmnt -T /srv</button><div class="why" aria-live="polite">In the example, the result is “/dev/vda2 on /”.</div></div>
+<div class="q"><p>3. Test whether this directory is itself mounted. Which command fits?</p><button class="opt">findmnt -T /srv/reports</button><button class="opt">findmnt -T /srv</button><button class="opt" data-right>mountpoint /srv/reports</button><div class="why" aria-live="polite">In the example, the result is “is a mountpoint”.</div></div>
+<div class="q"><p>4. Why can files vanish after a mount?</p><button class="opt">Mount merges both directories</button><button class="opt">Mount always deletes old files</button><button class="opt" data-right>Another tree covers their path</button><div class="why" aria-live="polite">Path lookup enters the attached filesystem.</div></div>
+<div class="q"><p>5. Which sample result goes with findmnt -T /srv/reports?</p><button class="opt">is a mountpoint</button><button class="opt" data-right>/dev/vdb1 on /srv/reports</button><button class="opt">/dev/vda2 on /</button><div class="why" aria-live="polite">Find the mount covering the data path.</div></div>
+<div class="q"><p>6. Which sample result goes with findmnt -T /srv?</p><button class="opt">is a mountpoint</button><button class="opt" data-right>/dev/vda2 on /</button><button class="opt">/dev/vdb1 on /srv/reports</button><div class="why" aria-live="polite">Inspect the parent filesystem.</div></div>
+<div class="q"><p>7. Which sample result goes with mountpoint /srv/reports?</p><button class="opt" data-right>is a mountpoint</button><button class="opt">/dev/vdb1 on /srv/reports</button><button class="opt">/dev/vda2 on /</button><div class="why" aria-live="polite">Test whether this directory is itself mounted.</div></div>
+<div class="q"><p>8. Review · Day 29. Which event should be investigated first here?</p><button class="opt">The monitoring notification</button><button class="opt">The last rate-limit message</button><button class="opt" data-right>Missing configuration</button><div class="why" aria-live="polite">The earliest failure explains the subsequent retries.</div></div>
+<div class="q"><p>9. Review · Day 25. Which wins in the sample with 9.1 already installed?</p><button class="opt" data-right>9.1 at priority 500</button><button class="opt">9.4 at priority 100</button><button class="opt">Whichever line prints first</button><div class="why" aria-live="polite">Priority is considered before comparing eligible versions.</div></div>
+<div class="q"><p>10. Review · Day 26. What determines the earliest start when both dependencies are required?</p><button class="opt" data-right>The later dependency completion</button><button class="opt">The sum of all running processes</button><button class="opt">The shortest unit duration</button><div class="why" aria-live="polite">Parallel waits overlap.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man8/mount.8.html">mount.8 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-31-block-devices-partitions-and-filesystems.html">← Day 31: Block devices, partitions and filesystems</a>
+<a href="day-33-disk-blocks-inodes-and-capacity-alerts.html">Day 33: Disk blocks, inodes and capacity alerts →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

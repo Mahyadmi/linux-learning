@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 58: Service isolation with systemd · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-58-service-isolation-with-systemd">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 12 · Day 58</p><h1>Service isolation with systemd</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Administration</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A service can run as a dedicated account with a restricted filesystem view. ProtectSystem can make parts of the tree read-only. A managed state directory gives a service a deliberate location for required writes. Test features in the context of the actual manager.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Inspect the configured execution identity → Check filesystem protection and managed state → Review available sandbox settings"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Inspect the configured execution</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">identity</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Check filesystem protection and</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">managed state</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Review available sandbox</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">settings</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Inspect the configured execution identity</h3><pre><code>systemctl show example.service -p User -p Group</code></pre><p class="small">Example result</p><pre><code>User=reporter</code></pre><h3>2. Check filesystem protection and managed state</h3><pre><code>systemctl show example.service -p ProtectSystem -p StateDirectory</code></pre><p class="small">Example result</p><pre><code>ProtectSystem=strict StateDirectory=reporter</code></pre><h3>3. Review available sandbox settings</h3><pre><code>systemd-analyze security example.service</code></pre><p class="small">Example result</p><pre><code>Exposure assessment by setting</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>RuntimeDirectory is intended for runtime files and normally follows the unit lifetime. StateDirectory is intended to survive restarts. ProtectSystem and writable exceptions do not override Unix permissions. A writable mount can still contain a file the service user cannot edit.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>After a hardening change a service cannot save reports under /opt/reporter.</strong></p><details><summary>Work through the diagnosis</summary><p>The process may see a read-only mount even when file modes permit writing. Distinguish a read-only filesystem error from an access denial. Use the managed state path under /var/lib for a conventional system service. Check ownership, mount policy and actual writes instead of removing broad protections.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Design a service with read-only configuration, writable state and a temporary runtime socket. Choose a systemd directory directive for each writable location. Identify a test for the intended restriction.</p><details><summary>Check your work</summary><p>Use StateDirectory=reporter and RuntimeDirectory=reporter. Verify the service can create a report and socket while its configuration stays protected. An exposure score alone cannot certify that application behaviour is safe.</p></details><p><a href="../labs/#week12">Week 12 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you verify a service restriction?</h3><blockquote>I’d exercise an intended operation and a controlled operation that should be denied, then review the specific errors and service logs.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Inspect the configured execution identity. Which command fits?</p><button class="opt" data-right>systemctl show example.service -p User -p Group</button><button class="opt">systemd-analyze security example.service</button><button class="opt">systemctl show example.service -p ProtectSystem -p StateDirectory</button><div class="why" aria-live="polite">In the example, the result is “User=reporter”.</div></div>
+<div class="q"><p>2. Check filesystem protection and managed state. Which command fits?</p><button class="opt" data-right>systemctl show example.service -p ProtectSystem -p StateDirectory</button><button class="opt">systemctl show example.service -p User -p Group</button><button class="opt">systemd-analyze security example.service</button><div class="why" aria-live="polite">In the example, the result is “ProtectSystem=strict StateDirectory=reporter”.</div></div>
+<div class="q"><p>3. Review available sandbox settings. Which command fits?</p><button class="opt">systemctl show example.service -p User -p Group</button><button class="opt" data-right>systemd-analyze security example.service</button><button class="opt">systemctl show example.service -p ProtectSystem -p StateDirectory</button><div class="why" aria-live="polite">In the example, the result is “Exposure assessment by setting”.</div></div>
+<div class="q"><p>4. What can cause a write failure even with correct Unix modes?</p><button class="opt">A larger log timestamp</button><button class="opt">A changed display name</button><button class="opt" data-right>A read-only service mount</button><div class="why" aria-live="polite">Mount protections are independent of ordinary permission bits.</div></div>
+<div class="q"><p>5. Which sample result goes with systemctl show example.service -p User -p Group?</p><button class="opt">Exposure assessment by setting</button><button class="opt">ProtectSystem=strict StateDirectory=reporter</button><button class="opt" data-right>User=reporter</button><div class="why" aria-live="polite">Inspect the configured execution identity.</div></div>
+<div class="q"><p>6. Which sample result goes with systemctl show example.service -p ProtectSystem -p StateDirectory?</p><button class="opt">User=reporter</button><button class="opt">Exposure assessment by setting</button><button class="opt" data-right>ProtectSystem=strict StateDirectory=reporter</button><div class="why" aria-live="polite">Check filesystem protection and managed state.</div></div>
+<div class="q"><p>7. Which sample result goes with systemd-analyze security example.service?</p><button class="opt">ProtectSystem=strict StateDirectory=reporter</button><button class="opt">User=reporter</button><button class="opt" data-right>Exposure assessment by setting</button><div class="why" aria-live="polite">Review available sandbox settings.</div></div>
+<div class="q"><p>8. Review · Day 52. What can the manifest miss?</p><button class="opt">A changed listed file with a mismatched digest</button><button class="opt">A missing listed path</button><button class="opt" data-right>A required file never listed</button><div class="why" aria-live="polite">Verification has no reference value for omitted paths.</div></div>
+<div class="q"><p>9. Review · Day 50. Which resource shows the greatest recent stall in the example?</p><button class="opt">CPU</button><button class="opt" data-right>I/O</button><button class="opt">Memory</button><div class="why" aria-live="polite">The largest some avg10 value belongs to I/O.</div></div>
+<div class="q"><p>10. Review · Day 49. Which calculation gives operations per second?</p><button class="opt">Latest counter alone</button><button class="opt" data-right>Change in completed operations divided by seconds</button><button class="opt">Total bytes divided by installed RAM</button><div class="why" aria-live="polite">An accumulated counter needs an interval and a baseline.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man5/systemd.exec.5.html">systemd.exec.5 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-57-ssh-client-configuration-and-host-identity.html">← Day 57: SSH client configuration and host identity</a>
+<a href="day-59-namespaces-cgroups-and-container-limits.html">Day 59: Namespaces, cgroups and container limits →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 54: Restore drills, RPO and RTO · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-54-restore-drills-rpo-and-rto">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 11 · Day 54</p><h1>Restore drills, RPO and RTO</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Recovery</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A recovery point objective limits the tolerated loss of recent data. A recovery time objective limits the time to restore an agreed level of service. Measure both with a rehearsal that includes validation and a user-facing operation.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Inspect recovery contents before a restore → Record a UTC recovery milestone → Compare the recovered practice tree with a reference"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Inspect recovery contents before</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">a restore</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="129" fill="#1b2333" font-size="15" font-weight="700">Record a UTC recovery milestone</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Compare the recovered practice</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">tree with a reference</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Inspect recovery contents before a restore</h3><pre><code>tar -tzf snapshot.tar.gz</code></pre><p class="small">Example result</p><pre><code>./report and ./settings</code></pre><h3>2. Record a UTC recovery milestone</h3><pre><code>date -u &#x27;+%FT%TZ&#x27;</code></pre><p class="small">Example result</p><pre><code>2026-12-01T10:05:00Z</code></pre><h3>3. Compare the recovered practice tree with a reference</h3><pre><code>diff -ru expected restored</code></pre><p class="small">Example result</p><pre><code>No differences</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>Record the recovery start, data cutoff, point at which storage is ready and point at which users succeed. A restore performed in a warm lab can omit provisioning and access delays that a real incident would incur. Include those stages in the next exercise.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A restore finishes within minutes but the latest confirmed order is missing.</strong></p><details><summary>Work through the diagnosis</summary><p>Restoration speed measures only one dimension. Check the time of the last usable committed record and compare it with the outage. The timestamp of a completed backup may be later than the last transaction represented. Include the time required to validate the service before declaring recovery.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Outage begins at 10:00. Latest recoverable record is 09:42. Files return at 10:05 and users can complete a request at 10:27. Test a 15-minute RPO and 30-minute RTO. Write one improvement for each measure.</p><details><summary>Check your work</summary><p>The data gap is 18 minutes, missing RPO by three. Service recovery takes 27 minutes, meeting RTO. More frequent usable recovery points improve RPO. Automating checks can shorten RTO.</p></details><p><a href="../labs/#week11">Week 11 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>What would you report after a recovery drill?</h3><blockquote>I’d state the actual recovered data cutoff and time to usable service, compare both with their targets and assign follow-up actions for any gap.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Inspect recovery contents before a restore. Which command fits?</p><button class="opt">diff -ru expected restored</button><button class="opt">date -u &#x27;+%FT%TZ&#x27;</button><button class="opt" data-right>tar -tzf snapshot.tar.gz</button><div class="why" aria-live="polite">In the example, the result is “./report and ./settings”.</div></div>
+<div class="q"><p>2. Record a UTC recovery milestone. Which command fits?</p><button class="opt">tar -tzf snapshot.tar.gz</button><button class="opt" data-right>date -u &#x27;+%FT%TZ&#x27;</button><button class="opt">diff -ru expected restored</button><div class="why" aria-live="polite">In the example, the result is “2026-12-01T10:05:00Z”.</div></div>
+<div class="q"><p>3. Compare the recovered practice tree with a reference. Which command fits?</p><button class="opt" data-right>diff -ru expected restored</button><button class="opt">date -u &#x27;+%FT%TZ&#x27;</button><button class="opt">tar -tzf snapshot.tar.gz</button><div class="why" aria-live="polite">In the example, the result is “No differences”.</div></div>
+<div class="q"><p>4. Which timestamp ends the service recovery clock here?</p><button class="opt" data-right>10:27</button><button class="opt">09:42</button><button class="opt">10:05</button><div class="why" aria-live="polite">The agreed service became usable at 10:27.</div></div>
+<div class="q"><p>5. Which sample result goes with tar -tzf snapshot.tar.gz?</p><button class="opt">2026-12-01T10:05:00Z</button><button class="opt" data-right>./report and ./settings</button><button class="opt">No differences</button><div class="why" aria-live="polite">Inspect recovery contents before a restore.</div></div>
+<div class="q"><p>6. Which sample result goes with date -u &#x27;+%FT%TZ&#x27;?</p><button class="opt" data-right>2026-12-01T10:05:00Z</button><button class="opt">./report and ./settings</button><button class="opt">No differences</button><div class="why" aria-live="polite">Record a UTC recovery milestone.</div></div>
+<div class="q"><p>7. Which sample result goes with diff -ru expected restored?</p><button class="opt">./report and ./settings</button><button class="opt" data-right>No differences</button><button class="opt">2026-12-01T10:05:00Z</button><div class="why" aria-live="polite">Compare the recovered practice tree with a reference.</div></div>
+<div class="q"><p>8. Review · Day 48. Which pair can measure elapsed time directly?</p><button class="opt" data-right>Monotonic readings from one boot</button><button class="opt">Uptime counters across reboots</button><button class="opt">Local timestamps without zones on different hosts</button><div class="why" aria-live="polite">The readings share an origin and avoid wall-clock corrections.</div></div>
+<div class="q"><p>9. Review · Day 51. What does -C source change here?</p><button class="opt" data-right>Directory used for the following file arguments</button><button class="opt">Compression algorithm</button><button class="opt">Archive encryption</button><div class="why" aria-live="polite">The relative dot is interpreted from the chosen directory.</div></div>
+<div class="q"><p>10. Review · Day 53. Which option requests a preview?</p><button class="opt">-c</button><button class="opt" data-right>-n</button><button class="opt">-a</button><div class="why" aria-live="polite">Dry-run displays planned operations without performing them.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/tar.1.html">tar.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-53-incremental-copies-with-rsync.html">← Day 53: Incremental copies with rsync</a>
+<a href="day-55-comparing-configurations-and-planning-rollback.html">Day 55: Comparing configurations and planning rollback →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

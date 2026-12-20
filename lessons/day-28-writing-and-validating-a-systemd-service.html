@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 28: Writing and validating a systemd service · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-28-writing-and-validating-a-systemd-service">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 6 · Day 28</p><h1>Writing and validating a systemd service</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">systemd</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A unit describes execution context as well as a command. In a user service the per-user manager runs it under that user. A oneshot is appropriate for a finite task. A long-running programme usually stays in the foreground for supervision.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Check a local user unit before installing it → Read the installed user unit and overrides → Inspect a previous user run"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Check a local user unit before</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">installing it</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Read the installed user unit and</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">overrides</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="214" fill="#1b2333" font-size="15" font-weight="700">Inspect a previous user run</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Check a local user unit before installing it</h3><pre><code>systemd-analyze --user verify ./report.service</code></pre><p class="small">Example result</p><pre><code>No diagnostics for a valid file</code></pre><h3>2. Read the installed user unit and overrides</h3><pre><code>systemctl --user cat report.service</code></pre><p class="small">Example result</p><pre><code>ExecStart=/usr/bin/printf ready</code></pre><h3>3. Inspect a previous user run</h3><pre><code>systemctl --user show report.service -p Result</code></pre><p class="small">Example result</p><pre><code>Result=success</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>For a user lab, the usual unit directory is ~/.config/systemd/user. A manager reload rereads definitions but leaves a running process using its original command and environment. Restarting the programme is a distinct operation. Some applications also support their own configuration reload.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A script runs interactively but the service cannot find its input file.</strong></p><details><summary>Work through the diagnosis</summary><p>An interactive shell often supplies a working directory and environment that a service never receives. Specify absolute paths or WorkingDirectory. ExecStart does not automatically interpret pipes and redirects as a shell. Put complex logic in a tested script. After editing an installed unit, reload the manager before a new start.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Create report.service locally with a [Unit] section containing Description=Practice report and a [Service] section containing Type=oneshot and ExecStart=/usr/bin/printf ready on separate lines. Verify locally. Only use the installed queries if the unit is already in your user manager.</p><details><summary>Check your work</summary><p>The command prints ready and exits successfully. A completed oneshot without RemainAfterExit can be inactive. A local file alone is unavailable to systemctl cat until installed in the manager’s search path and loaded.</p></details><p><a href="../labs/#week6">Week 6 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>What is the difference between a manager reload and a service reload?</h3><blockquote>A manager reload reads changed unit definitions. A service reload asks a supporting programme to reread its own configuration. Neither automatically replaces every running process.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Check a local user unit before installing it. Which command fits?</p><button class="opt">systemctl --user show report.service -p Result</button><button class="opt" data-right>systemd-analyze --user verify ./report.service</button><button class="opt">systemctl --user cat report.service</button><div class="why" aria-live="polite">In the example, the result is “No diagnostics for a valid file”.</div></div>
+<div class="q"><p>2. Read the installed user unit and overrides. Which command fits?</p><button class="opt">systemctl --user show report.service -p Result</button><button class="opt" data-right>systemctl --user cat report.service</button><button class="opt">systemd-analyze --user verify ./report.service</button><div class="why" aria-live="polite">In the example, the result is “ExecStart=/usr/bin/printf ready”.</div></div>
+<div class="q"><p>3. Inspect a previous user run. Which command fits?</p><button class="opt">systemctl --user cat report.service</button><button class="opt">systemd-analyze --user verify ./report.service</button><button class="opt" data-right>systemctl --user show report.service -p Result</button><div class="why" aria-live="polite">In the example, the result is “Result=success”.</div></div>
+<div class="q"><p>4. Why use Type=oneshot here?</p><button class="opt" data-right>The command finishes a finite task</button><button class="opt">It schedules daily execution</button><button class="opt">It keeps a server alive forever</button><div class="why" aria-live="polite">Completion of the command represents completion of the task.</div></div>
+<div class="q"><p>5. Which sample result goes with systemd-analyze --user verify ./report.service?</p><button class="opt" data-right>No diagnostics for a valid file</button><button class="opt">ExecStart=/usr/bin/printf ready</button><button class="opt">Result=success</button><div class="why" aria-live="polite">Check a local user unit before installing it.</div></div>
+<div class="q"><p>6. Which sample result goes with systemctl --user cat report.service?</p><button class="opt">No diagnostics for a valid file</button><button class="opt">Result=success</button><button class="opt" data-right>ExecStart=/usr/bin/printf ready</button><div class="why" aria-live="polite">Read the installed user unit and overrides.</div></div>
+<div class="q"><p>7. Which sample result goes with systemctl --user show report.service -p Result?</p><button class="opt">ExecStart=/usr/bin/printf ready</button><button class="opt">No diagnostics for a valid file</button><button class="opt" data-right>Result=success</button><div class="why" aria-live="polite">Inspect a previous user run.</div></div>
+<div class="q"><p>8. Review · Day 22. What does a candidate represent?</p><button class="opt">Newest upstream release worldwide</button><button class="opt" data-right>Version selected by current policy</button><button class="opt">Guaranteed running process version</button><div class="why" aria-live="polite">Local sources and policy determine the selection.</div></div>
+<div class="q"><p>9. Review · Day 25. Which wins in the sample with 9.1 already installed?</p><button class="opt" data-right>9.1 at priority 500</button><button class="opt">9.4 at priority 100</button><button class="opt">Whichever line prints first</button><div class="why" aria-live="polite">Priority is considered before comparing eligible versions.</div></div>
+<div class="q"><p>10. Review · Day 23. Why might a package update leave interactive printf unchanged?</p><button class="opt">The package database runs the shell</button><button class="opt">All package updates need reboot</button><button class="opt" data-right>Bash supplies a builtin</button><div class="why" aria-live="polite">The shell can execute its own implementation.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man5/systemd.service.5.html">systemd.service.5 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-27-systemctl-and-unit-states.html">← Day 27: systemctl and unit states</a>
+<a href="day-29-the-systemd-journal-and-failure-timelines.html">Day 29: The systemd journal and failure timelines →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

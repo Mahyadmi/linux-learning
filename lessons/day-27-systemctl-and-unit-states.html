@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 27: systemctl and unit states · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-27-systemctl-and-unit-states">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 6 · Day 27</p><h1>systemctl and unit states</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">systemd</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Unit file installation, current activity and boot enablement are separate dimensions. A disabled unit can be running after manual activation. An enabled unit may be failed. Inspect the result and effective definition together.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Read enablement state → Read current activity → Inspect the last execution outcome"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="44" fill="#1b2333" font-size="15" font-weight="700">Read enablement state</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="129" fill="#1b2333" font-size="15" font-weight="700">Read current activity</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Inspect the last execution</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">outcome</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Read enablement state</h3><pre><code>systemctl is-enabled example.service</code></pre><p class="small">Example result</p><pre><code>enabled</code></pre><h3>2. Read current activity</h3><pre><code>systemctl is-active example.service</code></pre><p class="small">Example result</p><pre><code>failed</code></pre><h3>3. Inspect the last execution outcome</h3><pre><code>systemctl show example.service -p Result -p ExecMainStatus</code></pre><p class="small">Example result</p><pre><code>Result=exit-code, ExecMainStatus=2</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>In systemctl show, ActiveState is a high-level condition while SubState is specific to the unit type. MainPID can be zero after exit. Pair ExecMainStatus with ExecMainCode to distinguish an ordinary programme exit from signal termination.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A service is enabled but customers cannot reach it.</strong></p><details><summary>Work through the diagnosis</summary><p>Enablement establishes links for activation under associated targets. It cannot repair a failing command. Find the first error in the journal and compare the actual command, user, paths and arguments. A successful oneshot may become inactive normally, unlike a long-running server.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Choose an existing service from systemctl list-units --type=service. Substitute its full name for example.service. Record enablement, activity and result. Explain an active but disabled unit.</p><details><summary>Check your work</summary><p>Manual start, a dependency or socket activation can start a disabled unit. Check what initiated it before changing enablement. Verify the customer-facing operation separately.</p></details><p><a href="../labs/#week6">Week 6 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>Can an inactive unit represent success?</h3><blockquote>Yes. A finite task can complete successfully and return to inactive. I’d check the service type, exit information and resulting work.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Read enablement state. Which command fits?</p><button class="opt">systemctl show example.service -p Result -p ExecMainStatus</button><button class="opt">systemctl is-active example.service</button><button class="opt" data-right>systemctl is-enabled example.service</button><div class="why" aria-live="polite">In the example, the result is “enabled”.</div></div>
+<div class="q"><p>2. Read current activity. Which command fits?</p><button class="opt">systemctl show example.service -p Result -p ExecMainStatus</button><button class="opt">systemctl is-enabled example.service</button><button class="opt" data-right>systemctl is-active example.service</button><div class="why" aria-live="polite">In the example, the result is “failed”.</div></div>
+<div class="q"><p>3. Inspect the last execution outcome. Which command fits?</p><button class="opt">systemctl is-active example.service</button><button class="opt">systemctl is-enabled example.service</button><button class="opt" data-right>systemctl show example.service -p Result -p ExecMainStatus</button><div class="why" aria-live="polite">In the example, the result is “Result=exit-code, ExecMainStatus=2”.</div></div>
+<div class="q"><p>4. Which check tests current activity?</p><button class="opt" data-right>is-active</button><button class="opt">is-enabled</button><button class="opt">get-default</button><div class="why" aria-live="polite">Enablement describes activation configuration.</div></div>
+<div class="q"><p>5. Which sample result goes with systemctl is-enabled example.service?</p><button class="opt">Result=exit-code, ExecMainStatus=2</button><button class="opt" data-right>enabled</button><button class="opt">failed</button><div class="why" aria-live="polite">Read enablement state.</div></div>
+<div class="q"><p>6. Which sample result goes with systemctl is-active example.service?</p><button class="opt" data-right>failed</button><button class="opt">Result=exit-code, ExecMainStatus=2</button><button class="opt">enabled</button><div class="why" aria-live="polite">Read current activity.</div></div>
+<div class="q"><p>7. Which sample result goes with systemctl show example.service -p Result -p ExecMainStatus?</p><button class="opt">enabled</button><button class="opt" data-right>Result=exit-code, ExecMainStatus=2</button><button class="opt">failed</button><div class="why" aria-live="polite">Inspect the last execution outcome.</div></div>
+<div class="q"><p>8. Review · Day 18. What can keep an unlinked file allocated?</p><button class="opt">A cached directory listing</button><button class="opt" data-right>An open descriptor</button><button class="opt">Its old filename in shell history</button><div class="why" aria-live="polite">Storage remains referenced through the open file.</div></div>
+<div class="q"><p>9. Review · Day 19. Why can load rise while CPUs are idle?</p><button class="opt">Idle time always equals load</button><button class="opt">Load counts only CPU seconds</button><button class="opt" data-right>Blocked tasks can enter load</button><div class="why" aria-live="polite">Linux includes certain uninterruptible waits.</div></div>
+<div class="q"><p>10. Review · Day 26. What determines the earliest start when both dependencies are required?</p><button class="opt">The sum of all running processes</button><button class="opt" data-right>The later dependency completion</button><button class="opt">The shortest unit duration</button><div class="why" aria-live="polite">Parallel waits overlap.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/systemctl.1.html">systemctl.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-26-boot-sequence-and-systemd-targets.html">← Day 26: Boot sequence and systemd targets</a>
+<a href="day-28-writing-and-validating-a-systemd-service.html">Day 28: Writing and validating a systemd service →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

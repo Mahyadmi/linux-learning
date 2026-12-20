@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 45: Cron schedules and reproducible environments · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-45-cron-schedules-and-reproducible-environments">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 9 · Day 45</p><h1>Cron schedules and reproducible environments</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Automation</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A user crontab has five time fields followed by a command. The environment is usually smaller than in an interactive terminal. Use absolute paths, specify the interpreter and record output so that failures can be investigated.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Read the current user’s schedule → Inspect the system clock and displayed timezone → Test command resolution with a small environment"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="44" fill="#1b2333" font-size="15" font-weight="700">Read the current user’s schedule</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Inspect the system clock and</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">displayed timezone</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Test command resolution with a</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">small environment</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Read the current user’s schedule</h3><pre><code>crontab -l</code></pre><p class="small">Example result</p><pre><code>15 2 * * 1-5 /home/alex/report.sh</code></pre><h3>2. Inspect the system clock and displayed timezone</h3><pre><code>date &#x27;+%F %T %Z&#x27;</code></pre><p class="small">Example result</p><pre><code>2026-12-14 02:15:00 UTC</code></pre><h3>3. Test command resolution with a small environment</h3><pre><code>env -i PATH=/usr/bin:/bin HOME=&quot;$HOME&quot; /bin/sh -c &#x27;command -v python3&#x27;</code></pre><p class="small">Example result</p><pre><code>/usr/bin/python3</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>When both day-of-month and day-of-week fields are restricted, common cron implementations run when either field matches. A schedule meant for the first Monday therefore needs another check. Review local cron documentation for timezone and daylight saving rules.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A report runs in the terminal but cron says the interpreter cannot be found.</strong></p><details><summary>Work through the diagnosis</summary><p>A login profile may initialise a virtual environment or prepend a private bin directory. Name the intended interpreter explicitly and choose a predictable working directory. A system crontab also has a username field. Check the host timezone and daylight saving behaviour for time-sensitive reports.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Decode the example. Draft a user entry for 06:30 every Monday that runs a Bash script by absolute path and appends both streams to a file. Do not install it. Test a harmless lookup using the reduced environment.</p><details><summary>Check your work</summary><p>The example runs at 02:15 Monday through Friday. A draft is 30 6 * * 1 /bin/bash /home/alex/report.sh &gt;&gt; /home/alex/report.log 2&gt;&amp;1. Ensure the account can write the log and handle overlapping runs.</p></details><p><a href="../labs/#week9">Week 9 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>Why does a job work by hand and fail at night?</h3><blockquote>I’d compare user identity, PATH, working directory, interpreter and input availability in the scheduled environment before editing the script.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Read the current user’s schedule. Which command fits?</p><button class="opt">env -i PATH=/usr/bin:/bin HOME=&quot;$HOME&quot; /bin/sh -c &#x27;command -v python3&#x27;</button><button class="opt">date &#x27;+%F %T %Z&#x27;</button><button class="opt" data-right>crontab -l</button><div class="why" aria-live="polite">In the example, the result is “15 2 * * 1-5 /home/alex/report.sh”.</div></div>
+<div class="q"><p>2. Inspect the system clock and displayed timezone. Which command fits?</p><button class="opt" data-right>date &#x27;+%F %T %Z&#x27;</button><button class="opt">crontab -l</button><button class="opt">env -i PATH=/usr/bin:/bin HOME=&quot;$HOME&quot; /bin/sh -c &#x27;command -v python3&#x27;</button><div class="why" aria-live="polite">In the example, the result is “2026-12-14 02:15:00 UTC”.</div></div>
+<div class="q"><p>3. Test command resolution with a small environment. Which command fits?</p><button class="opt" data-right>env -i PATH=/usr/bin:/bin HOME=&quot;$HOME&quot; /bin/sh -c &#x27;command -v python3&#x27;</button><button class="opt">crontab -l</button><button class="opt">date &#x27;+%F %T %Z&#x27;</button><div class="why" aria-live="polite">In the example, the result is “/usr/bin/python3”.</div></div>
+<div class="q"><p>4. Which field is first in a standard user cron entry?</p><button class="opt">Day of week</button><button class="opt">Hour</button><button class="opt" data-right>Minute</button><div class="why" aria-live="polite">The five fields begin with minute and hour.</div></div>
+<div class="q"><p>5. Which sample result goes with crontab -l?</p><button class="opt">2026-12-14 02:15:00 UTC</button><button class="opt">/usr/bin/python3</button><button class="opt" data-right>15 2 * * 1-5 /home/alex/report.sh</button><div class="why" aria-live="polite">Read the current user’s schedule.</div></div>
+<div class="q"><p>6. Which sample result goes with date &#x27;+%F %T %Z&#x27;?</p><button class="opt" data-right>2026-12-14 02:15:00 UTC</button><button class="opt">15 2 * * 1-5 /home/alex/report.sh</button><button class="opt">/usr/bin/python3</button><div class="why" aria-live="polite">Inspect the system clock and displayed timezone.</div></div>
+<div class="q"><p>7. Which sample result goes with env -i PATH=/usr/bin:/bin HOME=&quot;$HOME&quot; /bin/sh -c &#x27;command -v python3&#x27;?</p><button class="opt" data-right>/usr/bin/python3</button><button class="opt">15 2 * * 1-5 /home/alex/report.sh</button><button class="opt">2026-12-14 02:15:00 UTC</button><div class="why" aria-live="polite">Test command resolution with a small environment.</div></div>
+<div class="q"><p>8. Review · Day 42. Which channel should carry the returned filename?</p><button class="opt">The function name</button><button class="opt">The numeric exit status</button><button class="opt" data-right>Standard output</button><div class="why" aria-live="polite">The caller can capture data and check success separately.</div></div>
+<div class="q"><p>9. Review · Day 36. How many addresses fit a /26?</p><button class="opt" data-right>64</button><button class="opt">256</button><button class="opt">26</button><div class="why" aria-live="polite">Six remaining bits give two to the power of six.</div></div>
+<div class="q"><p>10. Review · Day 39. Which IPv4 binding confines access to loopback?</p><button class="opt">192.0.2.70</button><button class="opt" data-right>127.0.0.1</button><button class="opt">0.0.0.0</button><div class="why" aria-live="polite">The loopback range refers to local networking.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card lab">
+      <h2>Week 9 project · Protect the last good report</h2>
+      <p>A nightly job reads events and writes a count of failures. The previous report must survive missing input and an unexpected empty dataset.</p><pre><code>events contains api 200 and api 503
+report contains old report</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week09</code>.</p><ol class="steps"><li>Design a Bash function that takes one input path, validates readability and prints only the number of failed rows. Keep diagnostics on standard error.</li><li>Write to a temporary file in week09. Check the producer status and the output format before a same-directory rename. Compare the result with the original file.</li><li>Try a nonexistent path, then a valid dataset with no errors. Explain the difference between a valid zero and no usable rows.</li></ol><form data-answer="1"><label>How many 5xx rows are in the supplied input?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>Use awk &#x27;NF!=2 {bad=1} $2&gt;=500 &amp;&amp; $2&lt;600 {n++} END {if(bad || NR==0) exit 1; print n+0}&#x27; events as a starting point. Validate the status field too. Only publish on success and quote every path. See the final project for a complete guarded writer.</p></details>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man5/crontab.5.html">crontab.5 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-44-preventing-overlapping-jobs-with-flock.html">← Day 44: Preventing overlapping jobs with flock</a>
+<a href="day-46-structured-logs-and-request-correlation.html">Day 46: Structured logs and request correlation →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

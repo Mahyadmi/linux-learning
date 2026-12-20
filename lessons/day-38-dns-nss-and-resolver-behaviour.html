@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 38: DNS, NSS and resolver behaviour · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-38-dns-nss-and-resolver-behaviour">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 8 · Day 38</p><h1>DNS, NSS and resolver behaviour</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Networking</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>An application using the system resolver can consult local files, DNS and other sources according to NSS configuration. A direct DNS query and a system lookup may therefore produce different answers. Check the environment of the affected application.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Read the host lookup order → Exercise system address resolution → Inspect matching static host mappings"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="44" fill="#1b2333" font-size="15" font-weight="700">Read the host lookup order</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Exercise system address</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">resolution</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Inspect matching static host</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">mappings</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Read the host lookup order</h3><pre><code>grep &#x27;^hosts:&#x27; /etc/nsswitch.conf</code></pre><p class="small">Example result</p><pre><code>hosts: files dns</code></pre><h3>2. Exercise system address resolution</h3><pre><code>getent ahosts localhost</code></pre><p class="small">Example result</p><pre><code>127.0.0.1 STREAM localhost</code></pre><h3>3. Inspect matching static host mappings</h3><pre><code>grep -w localhost /etc/hosts</code></pre><p class="small">Example result</p><pre><code>127.0.0.1 localhost</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>getent ahosts can print the same address more than once for different socket types. STREAM and DGRAM entries do not imply distinct servers. Check address family, resolver order and connection reuse before assuming a particular DNS answer was selected.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A DNS change is visible to the DNS team but the application keeps connecting to an older address.</strong></p><details><summary>Work through the diagnosis</summary><p>With files before dns an old static mapping can satisfy the lookup first. A long-running client may also cache an address or reuse an open connection. Compare the system lookup, local mapping and actual peer before editing resolver settings. Applications can use their own resolver too.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Use localhost for the commands. On paper assume files maps reports to 192.0.2.5 while DNS gives 192.0.2.9. Predict the system result for the stated lookup order and an existing persistent connection.</p><details><summary>Check your work</summary><p>A successful files lookup normally yields .5. An existing connection can continue using its original peer even after later lookups change. Compare a fresh client with the existing process.</p></details><p><a href="../labs/#week8">Week 8 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you investigate inconsistent name resolution?</h3><blockquote>I’d compare a fresh system lookup with the actual application peer, then check local overrides, resolver policy and cached connections.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Read the host lookup order. Which command fits?</p><button class="opt" data-right>grep &#x27;^hosts:&#x27; /etc/nsswitch.conf</button><button class="opt">getent ahosts localhost</button><button class="opt">grep -w localhost /etc/hosts</button><div class="why" aria-live="polite">In the example, the result is “hosts: files dns”.</div></div>
+<div class="q"><p>2. Exercise system address resolution. Which command fits?</p><button class="opt">grep -w localhost /etc/hosts</button><button class="opt">grep &#x27;^hosts:&#x27; /etc/nsswitch.conf</button><button class="opt" data-right>getent ahosts localhost</button><div class="why" aria-live="polite">In the example, the result is “127.0.0.1 STREAM localhost”.</div></div>
+<div class="q"><p>3. Inspect matching static host mappings. Which command fits?</p><button class="opt">grep &#x27;^hosts:&#x27; /etc/nsswitch.conf</button><button class="opt">getent ahosts localhost</button><button class="opt" data-right>grep -w localhost /etc/hosts</button><div class="why" aria-live="polite">In the example, the result is “127.0.0.1 localhost”.</div></div>
+<div class="q"><p>4. Why can getent differ from a DNS-only tool?</p><button class="opt">It creates a new DNS record</button><button class="opt">It always bypasses local files</button><button class="opt" data-right>It follows configured name service sources</button><div class="why" aria-live="polite">NSS can consult files before DNS.</div></div>
+<div class="q"><p>5. Which sample result goes with grep &#x27;^hosts:&#x27; /etc/nsswitch.conf?</p><button class="opt">127.0.0.1 localhost</button><button class="opt">127.0.0.1 STREAM localhost</button><button class="opt" data-right>hosts: files dns</button><div class="why" aria-live="polite">Read the host lookup order.</div></div>
+<div class="q"><p>6. Which sample result goes with getent ahosts localhost?</p><button class="opt">hosts: files dns</button><button class="opt" data-right>127.0.0.1 STREAM localhost</button><button class="opt">127.0.0.1 localhost</button><div class="why" aria-live="polite">Exercise system address resolution.</div></div>
+<div class="q"><p>7. Which sample result goes with grep -w localhost /etc/hosts?</p><button class="opt">127.0.0.1 STREAM localhost</button><button class="opt">hosts: files dns</button><button class="opt" data-right>127.0.0.1 localhost</button><div class="why" aria-live="polite">Inspect matching static host mappings.</div></div>
+<div class="q"><p>8. Review · Day 32. Why can files vanish after a mount?</p><button class="opt">Mount always deletes old files</button><button class="opt" data-right>Another tree covers their path</button><button class="opt">Mount merges both directories</button><div class="why" aria-live="polite">Path lookup enters the attached filesystem.</div></div>
+<div class="q"><p>9. Review · Day 35. What remains unproven after a syntax check?</p><button class="opt">How many fields are printed</button><button class="opt">The spelling shown in the file</button><button class="opt" data-right>Whether the device will be present at boot</button><div class="why" aria-live="polite">A future device failure can occur with valid configuration.</div></div>
+<div class="q"><p>10. Review · Day 37. Which entry normally wins for .8 here after adding the route?</p><button class="opt">/0</button><button class="opt">/24</button><button class="opt" data-right>/25</button><div class="why" aria-live="polite">The /25 is the longest matching prefix.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man3/getaddrinfo.3.html">getaddrinfo.3 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-37-routing-tables-and-source-selection.html">← Day 37: Routing tables and source selection</a>
+<a href="day-39-tcp-listeners-sockets-and-local-reachability.html">Day 39: TCP listeners, sockets and local reachability →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

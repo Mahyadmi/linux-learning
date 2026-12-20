@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 25: Package priorities and maintenance records · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-25-package-priorities-and-maintenance-records">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 5 · Day 25</p><h1>Package priorities and maintenance records</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Packages</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>APT preferences influence which release supplies a package. A higher-priority eligible version may win over a newer release. Holds and downgrades have additional rules. Read the effective policy before trusting a version comparison.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Read priorities beside available versions → Compare versions known to the local cache → Preview the selected installation decision"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Read priorities beside available</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">versions</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Compare versions known to the</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">local cache</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Preview the selected</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">installation decision</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Read priorities beside available versions</h3><pre><code>apt-cache policy coreutils</code></pre><p class="small">Example result</p><pre><code>9.1 priority 500, 9.4 priority 100</code></pre><h3>2. Compare versions known to the local cache</h3><pre><code>apt-cache madison coreutils</code></pre><p class="small">Example result</p><pre><code>9.4 and 9.1 listed</code></pre><h3>3. Preview the selected installation decision</h3><pre><code>apt-get -s install coreutils</code></pre><p class="small">Example result</p><pre><code>9.1 remains installed</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>With no special target release, uninstalled repository versions often receive 500 and an installed version can have priority 100. Actual policy can differ. An older version normally needs a priority above 1000 for a policy-driven downgrade. A high priority has consequences beyond one upgrade.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A newer package appears in the index but the candidate remains older.</strong></p><details><summary>Work through the diagnosis</summary><p>In this example the installed 9.1 has the stronger repository priority. The presence of 9.4 only establishes availability. Check target release settings, explicit pins and package holds. Avoid changing global policy to solve a single unexplained discrepancy.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Make a table of version, source, priority and installed status for one package. Model a change where both versions have priority 500 and neither is held. Predict the candidate assuming both are eligible.</p><details><summary>Check your work</summary><p>Equal priority normally favours the newer eligible version. Retain the exact source, version and simulation as a maintenance record. Check recovery options before approving a policy change.</p></details><p><a href="../labs/#week5">Week 5 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you investigate inconsistent version selection?</h3><blockquote>I’d compare installed versions, policy priorities, target releases and holds on both machines. I’d change one policy input at a time in a test environment.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Read priorities beside available versions. Which command fits?</p><button class="opt" data-right>apt-cache policy coreutils</button><button class="opt">apt-cache madison coreutils</button><button class="opt">apt-get -s install coreutils</button><div class="why" aria-live="polite">In the example, the result is “9.1 priority 500, 9.4 priority 100”.</div></div>
+<div class="q"><p>2. Compare versions known to the local cache. Which command fits?</p><button class="opt">apt-cache policy coreutils</button><button class="opt" data-right>apt-cache madison coreutils</button><button class="opt">apt-get -s install coreutils</button><div class="why" aria-live="polite">In the example, the result is “9.4 and 9.1 listed”.</div></div>
+<div class="q"><p>3. Preview the selected installation decision. Which command fits?</p><button class="opt">apt-cache madison coreutils</button><button class="opt" data-right>apt-get -s install coreutils</button><button class="opt">apt-cache policy coreutils</button><div class="why" aria-live="polite">In the example, the result is “9.1 remains installed”.</div></div>
+<div class="q"><p>4. Which wins in the sample with 9.1 already installed?</p><button class="opt" data-right>9.1 at priority 500</button><button class="opt">9.4 at priority 100</button><button class="opt">Whichever line prints first</button><div class="why" aria-live="polite">Priority is considered before comparing eligible versions.</div></div>
+<div class="q"><p>5. Which sample result goes with apt-cache policy coreutils?</p><button class="opt">9.4 and 9.1 listed</button><button class="opt" data-right>9.1 priority 500, 9.4 priority 100</button><button class="opt">9.1 remains installed</button><div class="why" aria-live="polite">Read priorities beside available versions.</div></div>
+<div class="q"><p>6. Which sample result goes with apt-cache madison coreutils?</p><button class="opt">9.1 priority 500, 9.4 priority 100</button><button class="opt">9.1 remains installed</button><button class="opt" data-right>9.4 and 9.1 listed</button><div class="why" aria-live="polite">Compare versions known to the local cache.</div></div>
+<div class="q"><p>7. Which sample result goes with apt-get -s install coreutils?</p><button class="opt" data-right>9.1 remains installed</button><button class="opt">9.4 and 9.1 listed</button><button class="opt">9.1 priority 500, 9.4 priority 100</button><div class="why" aria-live="polite">Preview the selected installation decision.</div></div>
+<div class="q"><p>8. Review · Day 19. Why can load rise while CPUs are idle?</p><button class="opt">Load counts only CPU seconds</button><button class="opt" data-right>Blocked tasks can enter load</button><button class="opt">Idle time always equals load</button><div class="why" aria-live="polite">Linux includes certain uninterruptible waits.</div></div>
+<div class="q"><p>9. Review · Day 24. What does the -s option do here?</p><button class="opt" data-right>Simulates the operation</button><button class="opt">Selects only security fixes</button><button class="opt">Silently installs all upgrades</button><div class="why" aria-live="polite">APT displays intended actions without carrying them out.</div></div>
+<div class="q"><p>10. Review · Day 22. What does a candidate represent?</p><button class="opt">Newest upstream release worldwide</button><button class="opt">Guaranteed running process version</button><button class="opt" data-right>Version selected by current policy</button><div class="why" aria-live="polite">Local sources and policy determine the selection.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card lab">
+      <h2>Week 5 project · Review a maintenance proposal</h2>
+      <p>The dashboard is required during the maintenance window. Decide whether the supplied simulated package plan is acceptable. No packages will be changed.</p><pre><code>Inst client [1] (2)
+Remv dashboard [1]
+Inst library [1] (2)
+Conf client (2)</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week05</code>.</p><ol class="steps"><li>List planned installs, removals and configuration actions separately. Count the packages receiving an Inst line.</li><li>Identify the business impact and request a second plan that keeps the dashboard available. Check the dependencies and selected source of each changed package.</li><li>Write acceptance tests for the client and dashboard. Include the exact versions or snapshot needed to recover if the change fails.</li></ol><form data-answer="2"><label>How many packages have an Inst action?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The client and library have installation actions. Conf repeats the client at a later step. Block this plan pending a compatible dependency set or agreed downtime. Verify both client requests and dashboard availability after any approved change.</p></details>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://manpages.debian.org/bookworm/apt/apt_preferences.5.en.html">apt_preferences.5 · manpages.debian.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-24-upgrade-planning-and-dependency-conflicts.html">← Day 24: Upgrade planning and dependency conflicts</a>
+<a href="day-26-boot-sequence-and-systemd-targets.html">Day 26: Boot sequence and systemd targets →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

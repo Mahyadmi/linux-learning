@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 46: Structured logs and request correlation · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-46-structured-logs-and-request-correlation">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 10 · Day 46</p><h1>Structured logs and request correlation</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Monitoring</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A useful event includes time, component, outcome and a stable identifier. When requests overlap, a shared request ID helps reconstruct one path without assuming adjacent lines belong to the same operation.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Write a labelled event in the practice VM → Filter journal entries by identifier → Focus on one request with a token boundary"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Write a labelled event in the</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">practice VM</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Filter journal entries by</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">identifier</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Focus on one request with a</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">token boundary</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Write a labelled event in the practice VM</h3><pre><code>logger -t lab-report &#x27;request=42 result=started&#x27;</code></pre><p class="small">Example result</p><pre><code>One local event submitted</code></pre><h3>2. Filter journal entries by identifier</h3><pre><code>journalctl -t lab-report -n 10 --no-pager</code></pre><p class="small">Example result</p><pre><code>lab-report: request=42 result=started</code></pre><h3>3. Focus on one request with a token boundary</h3><pre><code>journalctl -t lab-report -o short-iso --no-pager | grep -F &#x27;request=42 &#x27;</code></pre><p class="small">Example result</p><pre><code>Events for 42 only</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>An identifier passed with -t becomes useful for journal selection. The request field in this example remains plain text inside MESSAGE. A native structured journal field would permit an exact field match without parsing the message. Decide which fields need indexing.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>Two overlapping jobs generate confusing start and finish messages.</strong></p><details><summary>Work through the diagnosis</summary><p>A service tag identifies the producer, not a single invocation. Include a stable request value on every event. A loose text search for 42 can match 420. Prefer structured fields where possible. Keep credentials and private payloads out of log messages.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>In a disposable VM emit start events for 42 and 420, then a completion for 42. Filter for the exact example token. Alternatively place the three messages in a text file and use grep alone.</p><details><summary>Check your work</summary><p>Two lines belong to 42. The space after its value prevents matching 420 in this format. A missing terminal event for 420 requires more evidence before labelling it failed.</p></details><p><a href="../labs/#week10">Week 10 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you reconstruct one request across services?</h3><blockquote>I’d propagate one correlation value and record it with each component’s timestamp and outcome. I’d keep sensitive data out of the identifier.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Write a labelled event in the practice VM. Which command fits?</p><button class="opt">journalctl -t lab-report -o short-iso --no-pager | grep -F &#x27;request=42 &#x27;</button><button class="opt" data-right>logger -t lab-report &#x27;request=42 result=started&#x27;</button><button class="opt">journalctl -t lab-report -n 10 --no-pager</button><div class="why" aria-live="polite">In the example, the result is “One local event submitted”.</div></div>
+<div class="q"><p>2. Filter journal entries by identifier. Which command fits?</p><button class="opt">journalctl -t lab-report -o short-iso --no-pager | grep -F &#x27;request=42 &#x27;</button><button class="opt">logger -t lab-report &#x27;request=42 result=started&#x27;</button><button class="opt" data-right>journalctl -t lab-report -n 10 --no-pager</button><div class="why" aria-live="polite">In the example, the result is “lab-report: request=42 result=started”.</div></div>
+<div class="q"><p>3. Focus on one request with a token boundary. Which command fits?</p><button class="opt">journalctl -t lab-report -n 10 --no-pager</button><button class="opt">logger -t lab-report &#x27;request=42 result=started&#x27;</button><button class="opt" data-right>journalctl -t lab-report -o short-iso --no-pager | grep -F &#x27;request=42 &#x27;</button><div class="why" aria-live="polite">In the example, the result is “Events for 42 only”.</div></div>
+<div class="q"><p>4. Which field links start and finish for one operation?</p><button class="opt">Only the machine name</button><button class="opt">Only the service tag</button><button class="opt" data-right>Request ID</button><div class="why" aria-live="polite">Concurrent operations can share the same host and service.</div></div>
+<div class="q"><p>5. Which sample result goes with logger -t lab-report &#x27;request=42 result=started&#x27;?</p><button class="opt" data-right>One local event submitted</button><button class="opt">lab-report: request=42 result=started</button><button class="opt">Events for 42 only</button><div class="why" aria-live="polite">Write a labelled event in the practice VM.</div></div>
+<div class="q"><p>6. Which sample result goes with journalctl -t lab-report -n 10 --no-pager?</p><button class="opt" data-right>lab-report: request=42 result=started</button><button class="opt">Events for 42 only</button><button class="opt">One local event submitted</button><div class="why" aria-live="polite">Filter journal entries by identifier.</div></div>
+<div class="q"><p>7. Which sample result goes with journalctl -t lab-report -o short-iso --no-pager | grep -F &#x27;request=42 &#x27;?</p><button class="opt">lab-report: request=42 result=started</button><button class="opt">One local event submitted</button><button class="opt" data-right>Events for 42 only</button><div class="why" aria-live="polite">Focus on one request with a token boundary.</div></div>
+<div class="q"><p>8. Review · Day 39. Which IPv4 binding confines access to loopback?</p><button class="opt">192.0.2.70</button><button class="opt" data-right>127.0.0.1</button><button class="opt">0.0.0.0</button><div class="why" aria-live="polite">The loopback range refers to local networking.</div></div>
+<div class="q"><p>9. Review · Day 45. Which field is first in a standard user cron entry?</p><button class="opt">Hour</button><button class="opt">Day of week</button><button class="opt" data-right>Minute</button><div class="why" aria-live="polite">The five fields begin with minute and hour.</div></div>
+<div class="q"><p>10. Review · Day 41. Which expansion passes the original arguments separately?</p><button class="opt">&quot;$#&quot;</button><button class="opt" data-right>&quot;$@&quot;</button><button class="opt">&quot;$*&quot;</button><div class="why" aria-live="polite">Each quoted positional argument retains its own boundary.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/logger.1.html">logger.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-45-cron-schedules-and-reproducible-environments.html">← Day 45: Cron schedules and reproducible environments</a>
+<a href="day-47-log-rotation-and-retention.html">Day 47: Log rotation and retention →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 36: Interfaces, addresses and subnet boundaries · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-36-interfaces-addresses-and-subnet-boundaries">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 8 · Day 36</p><h1>Interfaces, addresses and subnet boundaries</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Networking</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A network interface has link state and can have several addresses. A prefix length determines which address bits identify a network. IPv4 /26 leaves six host bits, creating blocks of 64 addresses.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Review interface state → Read addresses and prefixes → Inspect directly connected routes"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="44" fill="#1b2333" font-size="15" font-weight="700">Review interface state</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="129" fill="#1b2333" font-size="15" font-weight="700">Read addresses and prefixes</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Inspect directly connected</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">routes</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Review interface state</h3><pre><code>ip -br link</code></pre><p class="small">Example result</p><pre><code>ens3 UP</code></pre><h3>2. Read addresses and prefixes</h3><pre><code>ip -br address</code></pre><p class="small">Example result</p><pre><code>ens3 UP 192.0.2.70/26</code></pre><h3>3. Inspect directly connected routes</h3><pre><code>ip -4 route show scope link</code></pre><p class="small">Example result</p><pre><code>192.0.2.64/26 dev ens3</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>A /26 mask ends in 192 in dotted decimal. Its final octet is binary 11000000. Masking the last address octet 70, binary 01000110, leaves 01000000 or 64. This bit operation explains the block boundary without memorising the particular example.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A peer at 192.0.2.130 is assumed local because the first three octets match.</strong></p><details><summary>Work through the diagnosis</summary><p>The /26 network containing .70 spans .64 to .127. The .130 address falls in the next block. On an ordinary broadcast subnet .64 denotes the network and .127 the broadcast. Check the actual routing table for more specific paths before assuming a gateway.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Calculate the subnet and conventional host range for .130/26. Decide whether .129, .190 and .200 are in that subnet. Compare with /24.</p><details><summary>Check your work</summary><p>The /26 block is .128 through .191 and ordinary hosts run from .129 to .190. Only .200 is outside. All three share the same /24 with .130.</p></details><p><a href="../labs/#week8">Week 8 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How do you decide whether an IPv4 peer is on-link?</h3><blockquote>I’d calculate the network boundary from the prefix and check the actual link routes. Matching the first three octets alone is insufficient.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Review interface state. Which command fits?</p><button class="opt">ip -4 route show scope link</button><button class="opt" data-right>ip -br link</button><button class="opt">ip -br address</button><div class="why" aria-live="polite">In the example, the result is “ens3 UP”.</div></div>
+<div class="q"><p>2. Read addresses and prefixes. Which command fits?</p><button class="opt">ip -4 route show scope link</button><button class="opt" data-right>ip -br address</button><button class="opt">ip -br link</button><div class="why" aria-live="polite">In the example, the result is “ens3 UP 192.0.2.70/26”.</div></div>
+<div class="q"><p>3. Inspect directly connected routes. Which command fits?</p><button class="opt">ip -br address</button><button class="opt">ip -br link</button><button class="opt" data-right>ip -4 route show scope link</button><div class="why" aria-live="polite">In the example, the result is “192.0.2.64/26 dev ens3”.</div></div>
+<div class="q"><p>4. How many addresses fit a /26?</p><button class="opt">26</button><button class="opt">256</button><button class="opt" data-right>64</button><div class="why" aria-live="polite">Six remaining bits give two to the power of six.</div></div>
+<div class="q"><p>5. Which sample result goes with ip -br link?</p><button class="opt">ens3 UP 192.0.2.70/26</button><button class="opt">192.0.2.64/26 dev ens3</button><button class="opt" data-right>ens3 UP</button><div class="why" aria-live="polite">Review interface state.</div></div>
+<div class="q"><p>6. Which sample result goes with ip -br address?</p><button class="opt">ens3 UP</button><button class="opt">192.0.2.64/26 dev ens3</button><button class="opt" data-right>ens3 UP 192.0.2.70/26</button><div class="why" aria-live="polite">Read addresses and prefixes.</div></div>
+<div class="q"><p>7. Which sample result goes with ip -4 route show scope link?</p><button class="opt" data-right>192.0.2.64/26 dev ens3</button><button class="opt">ens3 UP</button><button class="opt">ens3 UP 192.0.2.70/26</button><div class="why" aria-live="polite">Inspect directly connected routes.</div></div>
+<div class="q"><p>8. Review · Day 33. Which field directly supports inode exhaustion?</p><button class="opt" data-right>IFree equals zero</button><button class="opt">CPU idle equals zero</button><button class="opt">Load exceeds one</button><div class="why" aria-live="polite">A new file needs a metadata record as well as potential data space.</div></div>
+<div class="q"><p>9. Review · Day 27. Which check tests current activity?</p><button class="opt" data-right>is-active</button><button class="opt">get-default</button><button class="opt">is-enabled</button><div class="why" aria-live="polite">Enablement describes activation configuration.</div></div>
+<div class="q"><p>10. Review · Day 30. Which setting supports a missed calendar activation?</p><button class="opt">Type=oneshot</button><button class="opt" data-right>Persistent=true</button><button class="opt">After=network.target</button><div class="why" aria-live="polite">The timer can remember the previous trigger across downtime.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man8/ip-address.8.html">ip-address.8 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-35-persistent-mounts-and-fstab-validation.html">← Day 35: Persistent mounts and fstab validation</a>
+<a href="day-37-routing-tables-and-source-selection.html">Day 37: Routing tables and source selection →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

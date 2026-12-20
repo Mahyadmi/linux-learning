@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 55: Comparing configurations and planning rollback · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-55-comparing-configurations-and-planning-rollback">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 11 · Day 55</p><h1>Comparing configurations and planning rollback</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Recovery</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A unified diff shows removals, additions and context. Review the direction of the comparison and distinguish a textual change from its runtime effect. A syntactically valid change can still point at the wrong location.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Review differences from known to candidate → Test byte equality without displaying data → Preview the reverse change"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Review differences from known to</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">candidate</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Test byte equality without</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">displaying data</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="214" fill="#1b2333" font-size="15" font-weight="700">Preview the reverse change</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Review differences from known to candidate</h3><pre><code>diff -u known.conf candidate.conf</code></pre><p class="small">Example result</p><pre><code>-port=8000 then +port=9000</code></pre><h3>2. Test byte equality without displaying data</h3><pre><code>cmp -s known.conf candidate.conf; echo &quot;$?&quot;</code></pre><p class="small">Example result</p><pre><code>1 for different files</code></pre><h3>3. Preview the reverse change</h3><pre><code>diff -u candidate.conf known.conf</code></pre><p class="small">Example result</p><pre><code>-port=9000 then +port=8000</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>A unified diff begins with old and new file headers. A hunk header locates the affected ranges, while context lines help reviewers find the change. Exclude secrets from shared examples and retain the original evidence in the authorised environment.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>The service binds successfully after a port change but the reverse proxy returns errors.</strong></p><details><summary>Work through the diagnosis</summary><p>The listener and its clients form a contract. A new valid port can break the upstream connection. Validate both configuration files and test the complete request path. For rollback retain the previous configuration, expected response and a check that confirms which listener is active.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Write the two sample port lines into separate practice files. Inspect both diff directions. Draw a change order for a service that can temporarily listen on both ports. Include a rollback point.</p><details><summary>Check your work</summary><p>Bring up the new listener alongside the old one, verify it, move a test client, then move remaining clients. Keep the old endpoint until checks pass. A diff result of one indicates differences, while larger values indicate trouble for GNU diff.</p></details><p><a href="../labs/#week11">Week 11 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you roll back a configuration change?</h3><blockquote>I’d restore the approved version, validate it, use the supported reload or restart and verify the same customer operation that originally failed.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Review differences from known to candidate. Which command fits?</p><button class="opt" data-right>diff -u known.conf candidate.conf</button><button class="opt">diff -u candidate.conf known.conf</button><button class="opt">cmp -s known.conf candidate.conf; echo &quot;$?&quot;</button><div class="why" aria-live="polite">In the example, the result is “-port=8000 then +port=9000”.</div></div>
+<div class="q"><p>2. Test byte equality without displaying data. Which command fits?</p><button class="opt" data-right>cmp -s known.conf candidate.conf; echo &quot;$?&quot;</button><button class="opt">diff -u known.conf candidate.conf</button><button class="opt">diff -u candidate.conf known.conf</button><div class="why" aria-live="polite">In the example, the result is “1 for different files”.</div></div>
+<div class="q"><p>3. Preview the reverse change. Which command fits?</p><button class="opt">diff -u known.conf candidate.conf</button><button class="opt">cmp -s known.conf candidate.conf; echo &quot;$?&quot;</button><button class="opt" data-right>diff -u candidate.conf known.conf</button><div class="why" aria-live="polite">In the example, the result is “-port=9000 then +port=8000”.</div></div>
+<div class="q"><p>4. What does a leading plus mean in the forward diff?</p><button class="opt">Line removed from the candidate</button><button class="opt" data-right>Line present on the candidate side</button><button class="opt">A guaranteed valid setting</button><div class="why" aria-live="polite">Diff describes text direction without interpreting application meaning.</div></div>
+<div class="q"><p>5. Which sample result goes with diff -u known.conf candidate.conf?</p><button class="opt">1 for different files</button><button class="opt" data-right>-port=8000 then +port=9000</button><button class="opt">-port=9000 then +port=8000</button><div class="why" aria-live="polite">Review differences from known to candidate.</div></div>
+<div class="q"><p>6. Which sample result goes with cmp -s known.conf candidate.conf; echo &quot;$?&quot;?</p><button class="opt">-port=8000 then +port=9000</button><button class="opt">-port=9000 then +port=8000</button><button class="opt" data-right>1 for different files</button><div class="why" aria-live="polite">Test byte equality without displaying data.</div></div>
+<div class="q"><p>7. Which sample result goes with diff -u candidate.conf known.conf?</p><button class="opt">-port=8000 then +port=9000</button><button class="opt">1 for different files</button><button class="opt" data-right>-port=9000 then +port=8000</button><div class="why" aria-live="polite">Preview the reverse change.</div></div>
+<div class="q"><p>8. Review · Day 54. Which timestamp ends the service recovery clock here?</p><button class="opt">10:05</button><button class="opt">09:42</button><button class="opt" data-right>10:27</button><div class="why" aria-live="polite">The agreed service became usable at 10:27.</div></div>
+<div class="q"><p>9. Review · Day 50. Which resource shows the greatest recent stall in the example?</p><button class="opt">CPU</button><button class="opt" data-right>I/O</button><button class="opt">Memory</button><div class="why" aria-live="polite">The largest some avg10 value belongs to I/O.</div></div>
+<div class="q"><p>10. Review · Day 51. What does -C source change here?</p><button class="opt">Archive encryption</button><button class="opt" data-right>Directory used for the following file arguments</button><button class="opt">Compression algorithm</button><div class="why" aria-live="polite">The relative dot is interpreted from the chosen directory.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card lab">
+      <h2>Week 11 project · Restore a known configuration</h2>
+      <p>The live port is about to change. Capture the original state, simulate a bad edit and restore into a separate folder. Keep the original reference outside the restored tree.</p><pre><code>source/report contains approved
+source/settings contains port=8000
+restore starts empty</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week11</code>.</p><ol class="steps"><li>From week11 run (cd source &amp;&amp; sha256sum report settings) &gt; manifest and tar -czf snapshot.tar.gz -C source . before editing any files.</li><li>Set the practice source/settings to port=9000. List your archive and extract it into restore. Run (cd restore &amp;&amp; sha256sum -c ../manifest).</li><li>Compare both directories with diff -ru. Record a rollback decision and explain how you would test a real service after restoring its configuration.</li></ol><form data-answer="8000"><label>Which port belongs in the recovered configuration?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The original manifest should verify both restored files. Only settings differs from the modified source. A matching checksum cannot prove that a new process actually loaded the recovered configuration. Verify the listener and a client request too.</p></details>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/diff.1.html">diff.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-54-restore-drills-rpo-and-rto.html">← Day 54: Restore drills, RPO and RTO</a>
+<a href="day-56-least-privilege-and-sudo-policy-review.html">Day 56: Least privilege and sudo policy review →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

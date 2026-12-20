@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 29: The systemd journal and failure timelines · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-29-the-systemd-journal-and-failure-timelines">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 6 · Day 29</p><h1>The systemd journal and failure timelines</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">systemd</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>The journal stores events with structured fields such as unit, process, boot and priority. Start with the correct boot and service, then narrow the time window. Preserve normal context around errors to separate the first failure from later retries.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="List retained boots and their identifiers → Read recent messages for one unit this boot → Filter current boot to errors and worse"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">List retained boots and their</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">identifiers</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Read recent messages for one</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">unit this boot</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Filter current boot to errors</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">and worse</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. List retained boots and their identifiers</h3><pre><code>journalctl --list-boots</code></pre><p class="small">Example result</p><pre><code>0 current, -1 previous</code></pre><h3>2. Read recent messages for one unit this boot</h3><pre><code>journalctl -b -u example.service -n 30 --no-pager</code></pre><p class="small">Example result</p><pre><code>09:02 config missing then retry</code></pre><h3>3. Filter current boot to errors and worse</h3><pre><code>journalctl -b -p err --no-pager</code></pre><p class="small">Example result</p><pre><code>09:03 start limit reached</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>Use --since and --until with a known timezone to preserve a narrow incident window. Priority err includes more severe levels too. Before sharing a log extract, remove private request contents and account information unrelated to the incident.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>An alert reports the start limit at 09:03 and the operator assumes rate limiting is the cause.</strong></p><details><summary>Work through the diagnosis</summary><p>The earlier missing file explains repeated exits. A priority filter can omit useful application messages written at informational priority. Read the complete unit window first. Missing history may reflect journal retention or the current user’s access rather than absence of a failure.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Use a visible unit or the example. Place missing configuration at 09:02, exit at 09:02:01 and restart limit at 09:03 in causal order. Write a query for the previous boot.</p><details><summary>Check your work</summary><p>Use journalctl -b -1 -u example.service if retained. Restore the correct configuration before another controlled start. Verify the expected application response and check for fresh errors.</p></details><p><a href="../labs/#week6">Week 6 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How do you avoid losing the root cause in a long journal?</h3><blockquote>I’d select the right boot, bound the time range and read complete unit messages around the first exit before filtering by severity.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. List retained boots and their identifiers. Which command fits?</p><button class="opt" data-right>journalctl --list-boots</button><button class="opt">journalctl -b -u example.service -n 30 --no-pager</button><button class="opt">journalctl -b -p err --no-pager</button><div class="why" aria-live="polite">In the example, the result is “0 current, -1 previous”.</div></div>
+<div class="q"><p>2. Read recent messages for one unit this boot. Which command fits?</p><button class="opt">journalctl --list-boots</button><button class="opt" data-right>journalctl -b -u example.service -n 30 --no-pager</button><button class="opt">journalctl -b -p err --no-pager</button><div class="why" aria-live="polite">In the example, the result is “09:02 config missing then retry”.</div></div>
+<div class="q"><p>3. Filter current boot to errors and worse. Which command fits?</p><button class="opt">journalctl -b -u example.service -n 30 --no-pager</button><button class="opt" data-right>journalctl -b -p err --no-pager</button><button class="opt">journalctl --list-boots</button><div class="why" aria-live="polite">In the example, the result is “09:03 start limit reached”.</div></div>
+<div class="q"><p>4. Which event should be investigated first here?</p><button class="opt">The last rate-limit message</button><button class="opt">The monitoring notification</button><button class="opt" data-right>Missing configuration</button><div class="why" aria-live="polite">The earliest failure explains the subsequent retries.</div></div>
+<div class="q"><p>5. Which sample result goes with journalctl --list-boots?</p><button class="opt">09:03 start limit reached</button><button class="opt">09:02 config missing then retry</button><button class="opt" data-right>0 current, -1 previous</button><div class="why" aria-live="polite">List retained boots and their identifiers.</div></div>
+<div class="q"><p>6. Which sample result goes with journalctl -b -u example.service -n 30 --no-pager?</p><button class="opt">0 current, -1 previous</button><button class="opt" data-right>09:02 config missing then retry</button><button class="opt">09:03 start limit reached</button><div class="why" aria-live="polite">Read recent messages for one unit this boot.</div></div>
+<div class="q"><p>7. Which sample result goes with journalctl -b -p err --no-pager?</p><button class="opt">09:02 config missing then retry</button><button class="opt">0 current, -1 previous</button><button class="opt" data-right>09:03 start limit reached</button><div class="why" aria-live="polite">Filter current boot to errors and worse.</div></div>
+<div class="q"><p>8. Review · Day 28. Why use Type=oneshot here?</p><button class="opt" data-right>The command finishes a finite task</button><button class="opt">It schedules daily execution</button><button class="opt">It keeps a server alive forever</button><div class="why" aria-live="polite">Completion of the command represents completion of the task.</div></div>
+<div class="q"><p>9. Review · Day 24. What does the -s option do here?</p><button class="opt">Silently installs all upgrades</button><button class="opt">Selects only security fixes</button><button class="opt" data-right>Simulates the operation</button><div class="why" aria-live="polite">APT displays intended actions without carrying them out.</div></div>
+<div class="q"><p>10. Review · Day 20. Which quantity estimates usable memory including reclaimable space?</p><button class="opt">Total swap configured</button><button class="opt" data-right>MemAvailable</button><button class="opt">MemFree alone</button><div class="why" aria-live="polite">The estimate considers reclaimable memory and kernel reserves.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/journalctl.1.html">journalctl.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-28-writing-and-validating-a-systemd-service.html">← Day 28: Writing and validating a systemd service</a>
+<a href="day-30-timers-dependencies-and-missed-jobs.html">Day 30: Timers, dependencies and missed jobs →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

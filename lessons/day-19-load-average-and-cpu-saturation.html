@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 19: Load average and CPU saturation · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-19-load-average-and-cpu-saturation">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 4 · Day 19</p><h1>Load average and CPU saturation</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Processes</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Linux load includes runnable tasks and tasks in uninterruptible sleep. The three figures summarise roughly one, five and fifteen minutes. Compare available CPU capacity with run queues and blocked work before adding compute.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Read load and the runnable task snapshot → Estimate CPUs available to the current process → Sample queues and CPU activity over time"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Read load and the runnable task</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">snapshot</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Estimate CPUs available to the</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">current process</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Sample queues and CPU activity</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">over time</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Read load and the runnable task snapshot</h3><pre><code>cat /proc/loadavg</code></pre><p class="small">Example result</p><pre><code>8.20 4.00 2.00 2/310 8840</code></pre><h3>2. Estimate CPUs available to the current process</h3><pre><code>nproc</code></pre><p class="small">Example result</p><pre><code>4</code></pre><h3>3. Sample queues and CPU activity over time</h3><pre><code>vmstat 1 5</code></pre><p class="small">Example result</p><pre><code>r=1 b=7 id=75</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>A one-minute value above the fifteen-minute value suggests recent growth, but the averages smooth activity over time. In the fourth field of loadavg, the numerator is currently runnable scheduling entities and the denominator is total entities. It is a snapshot rather than another average.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>Load rises above eight on a four-CPU VM even though CPU idle remains high.</strong></p><details><summary>Work through the diagnosis</summary><p>The example has few runnable tasks and several blocked ones. Inspect storage latency and blocked processes. The first vmstat row includes averages since boot for several counters, so use later samples. A container may also see host-wide load despite having a smaller CPU quota.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Compare r=8 b=0 id=1 with r=1 b=7 id=75. Write the next observation for each. Use five interval samples rather than picking one spike.</p><details><summary>Check your work</summary><p>The first suggests a runnable backlog. Inspect CPU consumers and quotas. The second suggests waiting. Correlate process D states with disk or remote filesystem timing.</p></details><p><a href="../labs/#week4">Week 4 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>What evidence would justify more CPU?</h3><blockquote>I’d look for sustained runnable queues, low idle capacity and correlated request delays. I’d also check quotas before recommending additional hardware.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Read load and the runnable task snapshot. Which command fits?</p><button class="opt" data-right>cat /proc/loadavg</button><button class="opt">nproc</button><button class="opt">vmstat 1 5</button><div class="why" aria-live="polite">In the example, the result is “8.20 4.00 2.00 2/310 8840”.</div></div>
+<div class="q"><p>2. Estimate CPUs available to the current process. Which command fits?</p><button class="opt">cat /proc/loadavg</button><button class="opt">vmstat 1 5</button><button class="opt" data-right>nproc</button><div class="why" aria-live="polite">In the example, the result is “4”.</div></div>
+<div class="q"><p>3. Sample queues and CPU activity over time. Which command fits?</p><button class="opt">nproc</button><button class="opt" data-right>vmstat 1 5</button><button class="opt">cat /proc/loadavg</button><div class="why" aria-live="polite">In the example, the result is “r=1 b=7 id=75”.</div></div>
+<div class="q"><p>4. Why can load rise while CPUs are idle?</p><button class="opt">Idle time always equals load</button><button class="opt">Load counts only CPU seconds</button><button class="opt" data-right>Blocked tasks can enter load</button><div class="why" aria-live="polite">Linux includes certain uninterruptible waits.</div></div>
+<div class="q"><p>5. Which sample result goes with cat /proc/loadavg?</p><button class="opt">r=1 b=7 id=75</button><button class="opt" data-right>8.20 4.00 2.00 2/310 8840</button><button class="opt">4</button><div class="why" aria-live="polite">Read load and the runnable task snapshot.</div></div>
+<div class="q"><p>6. Which sample result goes with nproc?</p><button class="opt">r=1 b=7 id=75</button><button class="opt" data-right>4</button><button class="opt">8.20 4.00 2.00 2/310 8840</button><div class="why" aria-live="polite">Estimate CPUs available to the current process.</div></div>
+<div class="q"><p>7. Which sample result goes with vmstat 1 5?</p><button class="opt" data-right>r=1 b=7 id=75</button><button class="opt">4</button><button class="opt">8.20 4.00 2.00 2/310 8840</button><div class="why" aria-live="polite">Sample queues and CPU activity over time.</div></div>
+<div class="q"><p>8. Review · Day 14. What does a mask of 022 normally do to a requested 666?</p><button class="opt">Produces 666</button><button class="opt" data-right>Produces 644</button><button class="opt">Produces 755</button><div class="why" aria-live="polite">It clears the group and other write bits.</div></div>
+<div class="q"><p>9. Review · Day 12. Which command examines current process membership?</p><button class="opt" data-right>id -G</button><button class="opt">getent passwd alex</button><button class="opt">id -G alex</button><div class="why" aria-live="polite">An explicit username asks about the account instead of the invoking process.</div></div>
+<div class="q"><p>10. Review · Day 15. Whose access does the mask limit here?</p><button class="opt">The file owner entry</button><button class="opt">The other entry</button><button class="opt" data-right>Named user alex</button><div class="why" aria-live="polite">Named users belong to the masked permission class.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man5/proc_loadavg.5.html">proc_loadavg.5 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-18-open-files-and-deleted-log-space.html">← Day 18: Open files and deleted log space</a>
+<a href="day-20-memory-page-cache-and-swap-activity.html">Day 20: Memory, page cache and swap activity →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

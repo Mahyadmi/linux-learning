@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 56: Least privilege and sudo policy review · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-56-least-privilege-and-sudo-policy-review">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 12 · Day 56</p><h1>Least privilege and sudo policy review</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Administration</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Ordinary shell commands run with your current credentials. sudo applies a policy to a requested command and target identity. Separate permission to run a particular operation from the ability to edit the programme, its configuration or its inputs.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Confirm current account and group membership → Ask for a non-interactive list of permitted operations → Review ownership and mode of a system tool"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Confirm current account and</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">group membership</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Ask for a non-interactive list</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">of permitted operations</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Review ownership and mode of a</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">system tool</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Confirm current account and group membership</h3><pre><code>id</code></pre><p class="small">Example result</p><pre><code>uid=1001(alex) groups=1001,1100</code></pre><h3>2. Ask for a non-interactive list of permitted operations</h3><pre><code>sudo -n -l</code></pre><p class="small">Example result</p><pre><code>A password is required</code></pre><h3>3. Review ownership and mode of a system tool</h3><pre><code>stat -c &#x27;%U %G %a %n&#x27; /usr/bin/systemctl</code></pre><p class="small">Example result</p><pre><code>root root 755 /usr/bin/systemctl</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>The -n option prevents an interactive password prompt and -l requests a policy listing. Listing rules can itself require authentication. Keep identity verification, policy review and the result of a specific requested operation separate in your notes.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A junior operator needs to read one service’s health but requests unrestricted administrator access.</strong></p><details><summary>Work through the diagnosis</summary><p>Define the observation required and first check whether a normal account can retrieve it. If privileged access is necessary, have the administrator review a narrowly scoped operation, trusted executable paths and audit logs. A non-interactive password error cannot establish the full list of grants.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Create a responsibility table for reading public health, changing service configuration and approving releases. Assign each to an appropriate role. Use the sample sudo output without changing policy or entering credentials.</p><details><summary>Check your work</summary><p>Separate observation, change and approval. Check each action with a permitted test identity and an expected denial. Review access when duties change. A successful identity lookup does not demonstrate authorisation.</p></details><p><a href="../labs/#week12">Week 12 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you evaluate an access request?</h3><blockquote>I’d start with the required action and resource, look for an existing read-only route and review the lifetime and evidence needed for any added access.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Confirm current account and group membership. Which command fits?</p><button class="opt">stat -c &#x27;%U %G %a %n&#x27; /usr/bin/systemctl</button><button class="opt">sudo -n -l</button><button class="opt" data-right>id</button><div class="why" aria-live="polite">In the example, the result is “uid=1001(alex) groups=1001,1100”.</div></div>
+<div class="q"><p>2. Ask for a non-interactive list of permitted operations. Which command fits?</p><button class="opt">id</button><button class="opt">stat -c &#x27;%U %G %a %n&#x27; /usr/bin/systemctl</button><button class="opt" data-right>sudo -n -l</button><div class="why" aria-live="polite">In the example, the result is “A password is required”.</div></div>
+<div class="q"><p>3. Review ownership and mode of a system tool. Which command fits?</p><button class="opt">id</button><button class="opt">sudo -n -l</button><button class="opt" data-right>stat -c &#x27;%U %G %a %n&#x27; /usr/bin/systemctl</button><div class="why" aria-live="polite">In the example, the result is “root root 755 /usr/bin/systemctl”.</div></div>
+<div class="q"><p>4. What does the sample sudo response establish?</p><button class="opt" data-right>Authentication was needed for that query</button><button class="opt">The account has every permission</button><button class="opt">The account has no grants</button><div class="why" aria-live="polite">The non-interactive query could not complete.</div></div>
+<div class="q"><p>5. Which sample result goes with id?</p><button class="opt" data-right>uid=1001(alex) groups=1001,1100</button><button class="opt">root root 755 /usr/bin/systemctl</button><button class="opt">A password is required</button><div class="why" aria-live="polite">Confirm current account and group membership.</div></div>
+<div class="q"><p>6. Which sample result goes with sudo -n -l?</p><button class="opt">uid=1001(alex) groups=1001,1100</button><button class="opt">root root 755 /usr/bin/systemctl</button><button class="opt" data-right>A password is required</button><div class="why" aria-live="polite">Ask for a non-interactive list of permitted operations.</div></div>
+<div class="q"><p>7. Which sample result goes with stat -c &#x27;%U %G %a %n&#x27; /usr/bin/systemctl?</p><button class="opt">uid=1001(alex) groups=1001,1100</button><button class="opt">A password is required</button><button class="opt" data-right>root root 755 /usr/bin/systemctl</button><div class="why" aria-live="polite">Review ownership and mode of a system tool.</div></div>
+<div class="q"><p>8. Review · Day 54. Which timestamp ends the service recovery clock here?</p><button class="opt">09:42</button><button class="opt">10:05</button><button class="opt" data-right>10:27</button><div class="why" aria-live="polite">The agreed service became usable at 10:27.</div></div>
+<div class="q"><p>9. Review · Day 53. Which option requests a preview?</p><button class="opt">-c</button><button class="opt">-a</button><button class="opt" data-right>-n</button><div class="why" aria-live="polite">Dry-run displays planned operations without performing them.</div></div>
+<div class="q"><p>10. Review · Day 52. What can the manifest miss?</p><button class="opt">A missing listed path</button><button class="opt" data-right>A required file never listed</button><button class="opt">A changed listed file with a mismatched digest</button><div class="why" aria-live="polite">Verification has no reference value for omitted paths.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://manpages.debian.org/bookworm/sudo/sudoers.5.en.html">sudoers.5 · manpages.debian.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-55-comparing-configurations-and-planning-rollback.html">← Day 55: Comparing configurations and planning rollback</a>
+<a href="day-57-ssh-client-configuration-and-host-identity.html">Day 57: SSH client configuration and host identity →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

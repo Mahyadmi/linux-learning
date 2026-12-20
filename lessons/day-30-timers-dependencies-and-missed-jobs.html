@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 30: Timers, dependencies and missed jobs · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-30-timers-dependencies-and-missed-jobs">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 6 · Day 30</p><h1>Timers, dependencies and missed jobs</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">systemd</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A systemd timer activates another unit. Calendar schedules follow wall time. Monotonic schedules measure elapsed time from an event. Persistent calendar timers can trigger after downtime if at least one scheduled event was missed.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Inspect next and previous triggers → Read the effective timer schedule → Expand the daily calendar expression"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Inspect next and previous</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">triggers</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Read the effective timer</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">schedule</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Expand the daily calendar</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">expression</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Inspect next and previous triggers</h3><pre><code>systemctl list-timers --all</code></pre><p class="small">Example result</p><pre><code>report.timer last 02:00</code></pre><h3>2. Read the effective timer schedule</h3><pre><code>systemctl cat report.timer</code></pre><p class="small">Example result</p><pre><code>OnCalendar=*-*-* 02:00:00, Persistent=true</code></pre><h3>3. Expand the daily calendar expression</h3><pre><code>systemd-analyze calendar daily</code></pre><p class="small">Example result</p><pre><code>Next local midnight</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>OnCalendar=daily normally selects midnight in the applicable timezone. A displayed trigger can be later because of AccuracySec or RandomizedDelaySec. Inspect the effective unit for these settings and compare scheduled, triggered and completed times separately.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A host was offline over three scheduled runs. Only one catch-up job appeared after restart.</strong></p><details><summary>Work through the diagnosis</summary><p>Persistent activation can coalesce missed calendar events into one run. It does not replay a separate invocation for every missed day. Keep a durable record of completed periods if every date needs processing. A timer firing also does not establish that its service completed successfully.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Sketch a nightly report that last completed Monday and starts again on Friday after the scheduled time. List dates the worker must check. Explain how to handle a retry for an already published date.</p><details><summary>Check your work</summary><p>Check Tuesday through Friday. Use a date key and publish a completed report once per date. Compare the timer trigger with service result and report contents. Account for the scheduling timezone.</p></details><p><a href="../labs/#week6">Week 6 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>What if a timed service is still running at the next trigger?</h3><blockquote>A normal active service is not started again just because its timer elapses. I’d track unfinished periods explicitly when every scheduled run matters.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Inspect next and previous triggers. Which command fits?</p><button class="opt" data-right>systemctl list-timers --all</button><button class="opt">systemctl cat report.timer</button><button class="opt">systemd-analyze calendar daily</button><div class="why" aria-live="polite">In the example, the result is “report.timer last 02:00”.</div></div>
+<div class="q"><p>2. Read the effective timer schedule. Which command fits?</p><button class="opt" data-right>systemctl cat report.timer</button><button class="opt">systemctl list-timers --all</button><button class="opt">systemd-analyze calendar daily</button><div class="why" aria-live="polite">In the example, the result is “OnCalendar=*-*-* 02:00:00, Persistent=true”.</div></div>
+<div class="q"><p>3. Expand the daily calendar expression. Which command fits?</p><button class="opt">systemctl cat report.timer</button><button class="opt">systemctl list-timers --all</button><button class="opt" data-right>systemd-analyze calendar daily</button><div class="why" aria-live="polite">In the example, the result is “Next local midnight”.</div></div>
+<div class="q"><p>4. Which setting supports a missed calendar activation?</p><button class="opt">After=network.target</button><button class="opt">Type=oneshot</button><button class="opt" data-right>Persistent=true</button><div class="why" aria-live="polite">The timer can remember the previous trigger across downtime.</div></div>
+<div class="q"><p>5. Which sample result goes with systemctl list-timers --all?</p><button class="opt">Next local midnight</button><button class="opt">OnCalendar=*-*-* 02:00:00, Persistent=true</button><button class="opt" data-right>report.timer last 02:00</button><div class="why" aria-live="polite">Inspect next and previous triggers.</div></div>
+<div class="q"><p>6. Which sample result goes with systemctl cat report.timer?</p><button class="opt">report.timer last 02:00</button><button class="opt" data-right>OnCalendar=*-*-* 02:00:00, Persistent=true</button><button class="opt">Next local midnight</button><div class="why" aria-live="polite">Read the effective timer schedule.</div></div>
+<div class="q"><p>7. Which sample result goes with systemd-analyze calendar daily?</p><button class="opt">report.timer last 02:00</button><button class="opt" data-right>Next local midnight</button><button class="opt">OnCalendar=*-*-* 02:00:00, Persistent=true</button><div class="why" aria-live="polite">Expand the daily calendar expression.</div></div>
+<div class="q"><p>8. Review · Day 29. Which event should be investigated first here?</p><button class="opt">The monitoring notification</button><button class="opt" data-right>Missing configuration</button><button class="opt">The last rate-limit message</button><div class="why" aria-live="polite">The earliest failure explains the subsequent retries.</div></div>
+<div class="q"><p>9. Review · Day 27. Which check tests current activity?</p><button class="opt">get-default</button><button class="opt" data-right>is-active</button><button class="opt">is-enabled</button><div class="why" aria-live="polite">Enablement describes activation configuration.</div></div>
+<div class="q"><p>10. Review · Day 23. Why might a package update leave interactive printf unchanged?</p><button class="opt">The package database runs the shell</button><button class="opt" data-right>Bash supplies a builtin</button><button class="opt">All package updates need reboot</button><div class="why" aria-live="polite">The shell can execute its own implementation.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card lab">
+      <h2>Week 6 project · Reconstruct a failed scheduled report</h2>
+      <p>Study a failed invocation and validate a separate minimal replacement unit. Keep the unit local. The supplied journal is a fixture and the minimal service only prints ready.</p><pre><code>09:00 report started
+09:01 missing input
+09:01 exit=2
+09:03 start limit reached</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week06</code>.</p><ol class="steps"><li>Read journal in time order. Mark the first application error and the later supervisor symptom.</li><li>Inspect report.service. On a VM with a running user manager, try systemd-analyze --user verify ./report.service without installing the file.</li><li>Write a runbook covering input availability, working directory, result code and freshness of the generated output. Identify what the example unit cannot prove.</li></ol><form data-answer="09:01"><label>Which minute contains the earliest actionable error? Enter HH:MM.<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The missing input precedes the rate limit. A syntactically valid unit can still run the wrong programme. Check the required input under the service identity, then verify a controlled execution and the actual report.</p></details>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man5/systemd.timer.5.html">systemd.timer.5 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-29-the-systemd-journal-and-failure-timelines.html">← Day 29: The systemd journal and failure timelines</a>
+<a href="day-31-block-devices-partitions-and-filesystems.html">Day 31: Block devices, partitions and filesystems →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

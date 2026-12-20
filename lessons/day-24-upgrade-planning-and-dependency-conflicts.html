@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 24: Upgrade planning and dependency conflicts · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-24-upgrade-planning-and-dependency-conflicts">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 5 · Day 24</p><h1>Upgrade planning and dependency conflicts</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Packages</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A simulated upgrade exposes the resolver’s proposed actions. Compare conservative upgrades with plans that permit removals. Review package names, dependencies and expected service disruption before scheduling a change.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Simulate a conservative upgrade → Preview a dependency-changing upgrade → List explicitly held packages"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="44" fill="#1b2333" font-size="15" font-weight="700">Simulate a conservative upgrade</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Preview a dependency-changing</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">upgrade</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="214" fill="#1b2333" font-size="15" font-weight="700">List explicitly held packages</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Simulate a conservative upgrade</h3><pre><code>apt-get -s upgrade</code></pre><p class="small">Example result</p><pre><code>3 upgraded, 1 kept back</code></pre><h3>2. Preview a dependency-changing upgrade</h3><pre><code>apt-get -s dist-upgrade</code></pre><p class="small">Example result</p><pre><code>4 upgraded, 1 removed</code></pre><h3>3. List explicitly held packages</h3><pre><code>apt-mark showhold</code></pre><p class="small">Example result</p><pre><code>Example output is empty</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>Read Inst for planned installations, Conf for configuration and Remv for removals. An upgrade can include an Inst and a Conf for the same package. Count unique packages separately from planned operations to avoid double-counting work.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A proposed upgrade removes an application the team still needs.</strong></p><details><summary>Work through the diagnosis</summary><p>A dependency transition can replace a library and make another package incompatible. Review removal lines and package dependencies before approval. An empty hold list rules out a simple explicit hold but leaves other causes. Recheck immediately before the maintenance window because indexes can change.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Save both simulations in separate lab files using output redirection. Compare them with diff -u. Identify any lines beginning with Remv or Inst. If the plans match, explain the sample difference instead.</p><details><summary>Check your work</summary><p>The second example trades one removal for an extra upgrade. Protect the required application by finding a compatible package set and testing recovery first. A simulation cannot predict every maintainer script side effect.</p></details><p><a href="../labs/#week5">Week 5 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>What belongs in an upgrade plan?</h3><blockquote>I’d list affected packages and services, expected interruptions, verification steps and recovery conditions. I’d attach the simulated removals for review.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Simulate a conservative upgrade. Which command fits?</p><button class="opt">apt-mark showhold</button><button class="opt">apt-get -s dist-upgrade</button><button class="opt" data-right>apt-get -s upgrade</button><div class="why" aria-live="polite">In the example, the result is “3 upgraded, 1 kept back”.</div></div>
+<div class="q"><p>2. Preview a dependency-changing upgrade. Which command fits?</p><button class="opt" data-right>apt-get -s dist-upgrade</button><button class="opt">apt-mark showhold</button><button class="opt">apt-get -s upgrade</button><div class="why" aria-live="polite">In the example, the result is “4 upgraded, 1 removed”.</div></div>
+<div class="q"><p>3. List explicitly held packages. Which command fits?</p><button class="opt">apt-get -s dist-upgrade</button><button class="opt">apt-get -s upgrade</button><button class="opt" data-right>apt-mark showhold</button><div class="why" aria-live="polite">In the example, the result is “Example output is empty”.</div></div>
+<div class="q"><p>4. What does the -s option do here?</p><button class="opt">Selects only security fixes</button><button class="opt">Silently installs all upgrades</button><button class="opt" data-right>Simulates the operation</button><div class="why" aria-live="polite">APT displays intended actions without carrying them out.</div></div>
+<div class="q"><p>5. Which sample result goes with apt-get -s upgrade?</p><button class="opt" data-right>3 upgraded, 1 kept back</button><button class="opt">Example output is empty</button><button class="opt">4 upgraded, 1 removed</button><div class="why" aria-live="polite">Simulate a conservative upgrade.</div></div>
+<div class="q"><p>6. Which sample result goes with apt-get -s dist-upgrade?</p><button class="opt">Example output is empty</button><button class="opt">3 upgraded, 1 kept back</button><button class="opt" data-right>4 upgraded, 1 removed</button><div class="why" aria-live="polite">Preview a dependency-changing upgrade.</div></div>
+<div class="q"><p>7. Which sample result goes with apt-mark showhold?</p><button class="opt" data-right>Example output is empty</button><button class="opt">3 upgraded, 1 kept back</button><button class="opt">4 upgraded, 1 removed</button><div class="why" aria-live="polite">List explicitly held packages.</div></div>
+<div class="q"><p>8. Review · Day 19. Why can load rise while CPUs are idle?</p><button class="opt">Load counts only CPU seconds</button><button class="opt">Idle time always equals load</button><button class="opt" data-right>Blocked tasks can enter load</button><div class="why" aria-live="polite">Linux includes certain uninterruptible waits.</div></div>
+<div class="q"><p>9. Review · Day 15. Whose access does the mask limit here?</p><button class="opt">The file owner entry</button><button class="opt">The other entry</button><button class="opt" data-right>Named user alex</button><div class="why" aria-live="polite">Named users belong to the masked permission class.</div></div>
+<div class="q"><p>10. Review · Day 16. Which state indicates an exited child awaiting collection?</p><button class="opt" data-right>Z</button><button class="opt">R</button><button class="opt">S</button><div class="why" aria-live="polite">The kernel retains exit details until a parent collects them.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://manpages.debian.org/bookworm/apt/apt-get.8.en.html">apt-get.8 · manpages.debian.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-23-file-ownership-and-package-integrity.html">← Day 23: File ownership and package integrity</a>
+<a href="day-25-package-priorities-and-maintenance-records.html">Day 25: Package priorities and maintenance records →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

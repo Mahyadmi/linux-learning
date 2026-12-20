@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 7: Searching logs with grep and regular expressions · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-07-searching-logs-with-grep-and-regular-expressions">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 2 · Day 7</p><h1>Searching logs with grep and regular expressions</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Bash</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>grep selects lines. Fixed strings treat punctuation literally. Extended expressions describe patterns. Check the exit status separately because an empty result and a failed read require different responses.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Find a literal token and its line number → Find a final three-digit server error → Count matching lines beginning with api"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Find a literal token and its</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">line number</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Find a final three-digit server</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">error</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Count matching lines beginning</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">with api</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Find a literal token and its line number</h3><pre><code>grep -nF &#x27;api.v1&#x27; events</code></pre><p class="small">Example result</p><pre><code>1:api.v1 200</code></pre><h3>2. Find a final three-digit server error</h3><pre><code>grep -E &#x27; 5[0-9]{2}$&#x27; events</code></pre><p class="small">Example result</p><pre><code>apiXv1 503</code></pre><h3>3. Count matching lines beginning with api</h3><pre><code>grep -c &#x27;^api&#x27; events</code></pre><p class="small">Example result</p><pre><code>2</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>The expression [0-9]{2} repeats the digit class twice in extended mode. Preceding the pattern with a space avoids matching the tail of a longer number. The final dollar sign anchors the end. A trailing carriage return from a Windows file can break this assumption.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A dashboard includes apiXv1 requests in a search for api.v1.</strong></p><details><summary>Work through the diagnosis</summary><p>In a regular expression a dot matches one character. Use fixed mode for exact tokens or escape the dot. Anchors limit matches to a line boundary. An end anchor can miss records with trailing whitespace, so inspect a sample of the raw lines first.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Run printf &#x27;api.v1 200\napiXv1 503\nweb 404\n&#x27; &gt; events. Compare the examples with grep &#x27;api.v1&#x27; events. Search for a missing term and immediately print $? with echo.</p><details><summary>Check your work</summary><p>The plain pattern selects both api lines. The fixed search selects one. GNU grep returns 1 for no matches and normally 2 for an error such as a missing file.</p></details><p><a href="../labs/#week2">Week 2 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How do you distinguish a quiet log from a broken check?</h3><blockquote>I’d record grep’s exit status immediately. A valid search with no match and a missing input file need different monitoring responses.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Find a literal token and its line number. Which command fits?</p><button class="opt" data-right>grep -nF &#x27;api.v1&#x27; events</button><button class="opt">grep -c &#x27;^api&#x27; events</button><button class="opt">grep -E &#x27; 5[0-9]{2}$&#x27; events</button><div class="why" aria-live="polite">In the example, the result is “1:api.v1 200”.</div></div>
+<div class="q"><p>2. Find a final three-digit server error. Which command fits?</p><button class="opt">grep -c &#x27;^api&#x27; events</button><button class="opt">grep -nF &#x27;api.v1&#x27; events</button><button class="opt" data-right>grep -E &#x27; 5[0-9]{2}$&#x27; events</button><div class="why" aria-live="polite">In the example, the result is “apiXv1 503”.</div></div>
+<div class="q"><p>3. Count matching lines beginning with api. Which command fits?</p><button class="opt">grep -nF &#x27;api.v1&#x27; events</button><button class="opt" data-right>grep -c &#x27;^api&#x27; events</button><button class="opt">grep -E &#x27; 5[0-9]{2}$&#x27; events</button><div class="why" aria-live="polite">In the example, the result is “2”.</div></div>
+<div class="q"><p>4. What does grep -c count?</p><button class="opt" data-right>Matching lines</button><button class="opt">Bytes in matching files</button><button class="opt">Every individual match</button><div class="why" aria-live="polite">A line containing the same token twice still counts once.</div></div>
+<div class="q"><p>5. Which sample result goes with grep -nF &#x27;api.v1&#x27; events?</p><button class="opt">apiXv1 503</button><button class="opt" data-right>1:api.v1 200</button><button class="opt">2</button><div class="why" aria-live="polite">Find a literal token and its line number.</div></div>
+<div class="q"><p>6. Which sample result goes with grep -E &#x27; 5[0-9]{2}$&#x27; events?</p><button class="opt" data-right>apiXv1 503</button><button class="opt">1:api.v1 200</button><button class="opt">2</button><div class="why" aria-live="polite">Find a final three-digit server error.</div></div>
+<div class="q"><p>7. Which sample result goes with grep -c &#x27;^api&#x27; events?</p><button class="opt">apiXv1 503</button><button class="opt" data-right>2</button><button class="opt">1:api.v1 200</button><div class="why" aria-live="polite">Count matching lines beginning with api.</div></div>
+<div class="q"><p>8. Review · Day 2. Where does a relative symlink target begin?</p><button class="opt">Always in the home directory</button><button class="opt">Always at the filesystem root</button><button class="opt" data-right>In the directory containing the link</button><div class="why" aria-live="polite">Moving the link can therefore change what it resolves to.</div></div>
+<div class="q"><p>9. Review · Day 5. Which location fits a Unix socket rebuilt on startup?</p><button class="opt">/etc/reporter</button><button class="opt">/usr/share/doc</button><button class="opt" data-right>/run/reporter</button><div class="why" aria-live="polite">The socket belongs to a running instance.</div></div>
+<div class="q"><p>10. Review · Day 4. Which ordering combines both streams?</p><button class="opt">&gt;log 2&gt;errors</button><button class="opt">2&gt;&amp;1 &gt;log</button><button class="opt" data-right>&gt;log 2&gt;&amp;1</button><div class="why" aria-live="polite">Redirect normal output before duplicating its destination.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/grep.1.html">grep.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-06-bash-quoting-expansion-and-filenames.html">← Day 6: Bash quoting, expansion and filenames</a>
+<a href="day-08-text-processing-with-sed-awk-and-sort.html">Day 8: Text processing with sed, awk and sort →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 52: Backup manifests and integrity checks · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-52-backup-manifests-and-integrity-checks">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 11 · Day 52</p><h1>Backup manifests and integrity checks</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Recovery</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A checksum manifest records a digest beside each filename. Recalculate it after copying to catch unexpected byte changes. Protect the original manifest separately and check metadata and completeness using other evidence.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Record checksums of two practice files → Verify every listed file against the manifest → Count entries in this simple fixture"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Record checksums of two practice</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">files</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Verify every listed file against</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">the manifest</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Count entries in this simple</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">fixture</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Record checksums of two practice files</h3><pre><code>sha256sum report settings &gt; manifest</code></pre><p class="small">Example result</p><pre><code>Two lines containing digests and paths</code></pre><h3>2. Verify every listed file against the manifest</h3><pre><code>sha256sum -c manifest</code></pre><p class="small">Example result</p><pre><code>report: OK and settings: OK</code></pre><h3>3. Count entries in this simple fixture</h3><pre><code>wc -l manifest</code></pre><p class="small">Example result</p><pre><code>2 manifest</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>The filenames in the basic manifest are relative to the working directory used at verification. Keep the manifest outside any selection that might include itself. If the same storage failure can destroy both the data and the manifest, neither is an independent recovery reference.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>All checks pass but the restore is missing a third file.</strong></p><details><summary>Work through the diagnosis</summary><p>Verification covers only names in the manifest. A file omitted during selection has no expected digest to compare. Compare a reviewed inventory with archive members as a separate test. Matching file contents also says nothing about mode, ownership or application consistency.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Use touch report settings extra in a new lab folder. Generate and verify the sample manifest. Append text to report and run the check again. Explain why extra receives no result.</p><details><summary>Check your work</summary><p>The second check flags report and passes settings. Extra was never listed. Capture relative paths from a stable root so the same manifest can verify a restored copy.</p></details><p><a href="../labs/#week11">Week 11 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>What should accompany a checksum manifest?</h3><blockquote>I’d keep a reviewed inventory, backup timestamp, ownership expectations and a separately protected reference copy. I’d also test the application after restore.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Record checksums of two practice files. Which command fits?</p><button class="opt">sha256sum -c manifest</button><button class="opt">wc -l manifest</button><button class="opt" data-right>sha256sum report settings &gt; manifest</button><div class="why" aria-live="polite">In the example, the result is “Two lines containing digests and paths”.</div></div>
+<div class="q"><p>2. Verify every listed file against the manifest. Which command fits?</p><button class="opt">sha256sum report settings &gt; manifest</button><button class="opt" data-right>sha256sum -c manifest</button><button class="opt">wc -l manifest</button><div class="why" aria-live="polite">In the example, the result is “report: OK and settings: OK”.</div></div>
+<div class="q"><p>3. Count entries in this simple fixture. Which command fits?</p><button class="opt">sha256sum report settings &gt; manifest</button><button class="opt">sha256sum -c manifest</button><button class="opt" data-right>wc -l manifest</button><div class="why" aria-live="polite">In the example, the result is “2 manifest”.</div></div>
+<div class="q"><p>4. What can the manifest miss?</p><button class="opt">A missing listed path</button><button class="opt">A changed listed file with a mismatched digest</button><button class="opt" data-right>A required file never listed</button><div class="why" aria-live="polite">Verification has no reference value for omitted paths.</div></div>
+<div class="q"><p>5. Which sample result goes with sha256sum report settings &gt; manifest?</p><button class="opt">2 manifest</button><button class="opt" data-right>Two lines containing digests and paths</button><button class="opt">report: OK and settings: OK</button><div class="why" aria-live="polite">Record checksums of two practice files.</div></div>
+<div class="q"><p>6. Which sample result goes with sha256sum -c manifest?</p><button class="opt">2 manifest</button><button class="opt" data-right>report: OK and settings: OK</button><button class="opt">Two lines containing digests and paths</button><div class="why" aria-live="polite">Verify every listed file against the manifest.</div></div>
+<div class="q"><p>7. Which sample result goes with wc -l manifest?</p><button class="opt">Two lines containing digests and paths</button><button class="opt">report: OK and settings: OK</button><button class="opt" data-right>2 manifest</button><div class="why" aria-live="polite">Count entries in this simple fixture.</div></div>
+<div class="q"><p>8. Review · Day 49. Which calculation gives operations per second?</p><button class="opt">Latest counter alone</button><button class="opt" data-right>Change in completed operations divided by seconds</button><button class="opt">Total bytes divided by installed RAM</button><div class="why" aria-live="polite">An accumulated counter needs an interval and a baseline.</div></div>
+<div class="q"><p>9. Review · Day 45. Which field is first in a standard user cron entry?</p><button class="opt" data-right>Minute</button><button class="opt">Hour</button><button class="opt">Day of week</button><div class="why" aria-live="polite">The five fields begin with minute and hour.</div></div>
+<div class="q"><p>10. Review · Day 46. Which field links start and finish for one operation?</p><button class="opt" data-right>Request ID</button><button class="opt">Only the machine name</button><button class="opt">Only the service tag</button><div class="why" aria-live="polite">Concurrent operations can share the same host and service.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/sha256sum.1.html">sha256sum.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-51-creating-and-inspecting-tar-backups.html">← Day 51: Creating and inspecting tar backups</a>
+<a href="day-53-incremental-copies-with-rsync.html">Day 53: Incremental copies with rsync →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 41: Bash scripts, arguments and validation · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-41-bash-scripts-arguments-and-validation">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 9 · Day 41</p><h1>Bash scripts, arguments and validation</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Automation</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A script needs a clear contract for input, output and failure. Bash positional parameters preserve the original argument boundaries when expanded correctly. Validate the number and type of arguments before opening files or publishing results.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Count positional arguments → Print each supplied argument separately → Use a default for an empty or missing first value"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="44" fill="#1b2333" font-size="15" font-weight="700">Count positional arguments</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Print each supplied argument</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">separately</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Use a default for an empty or</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">missing first value</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Count positional arguments</h3><pre><code>printf &#x27;%s\n&#x27; &quot;$#&quot;</code></pre><p class="small">Example result</p><pre><code>2</code></pre><h3>2. Print each supplied argument separately</h3><pre><code>printf &#x27;&lt;%s&gt;\n&#x27; &quot;$@&quot;</code></pre><p class="small">Example result</p><pre><code>&lt;first report&gt; then &lt;second&gt;</code></pre><h3>3. Use a default for an empty or missing first value</h3><pre><code>printf &#x27;%s\n&#x27; &quot;${1:-fallback}&quot;</code></pre><p class="small">Example result</p><pre><code>first report</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>The script name occupies parameter zero and is excluded from the count. shift removes the first positional argument and renumbers the others. Check that an argument exists before shifting. Pass a quoted &quot;$@&quot; when handing the remaining arguments to a second programme.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A script merges two report paths into one filename.</strong></p><details><summary>Work through the diagnosis</summary><p>Inside double quotes, star joins the positional arguments while at-sign preserves separate arguments. A missing first parameter and an explicitly empty one may require different treatment. Use a count check when empty inputs have meaning and send usage information to standard error.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>In a new Bash run set -- &#x27;first report&#x27; second and try the examples. Then run set -- &#x27;&#x27; and finally set --. Compare the count and fallback each time.</p><details><summary>Check your work</summary><p>The counts are two, one and zero. Both the empty and absent cases use fallback with the colon form. Without the colon, the default applies only to an unset parameter.</p></details><p><a href="../labs/#week9">Week 9 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How do you design a usable command-line interface?</h3><blockquote>I’d define accepted inputs, a short usage message and distinct failure statuses. I’d test missing, empty and space-containing arguments.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Count positional arguments. Which command fits?</p><button class="opt">printf &#x27;%s\n&#x27; &quot;${1:-fallback}&quot;</button><button class="opt" data-right>printf &#x27;%s\n&#x27; &quot;$#&quot;</button><button class="opt">printf &#x27;&lt;%s&gt;\n&#x27; &quot;$@&quot;</button><div class="why" aria-live="polite">In the example, the result is “2”.</div></div>
+<div class="q"><p>2. Print each supplied argument separately. Which command fits?</p><button class="opt" data-right>printf &#x27;&lt;%s&gt;\n&#x27; &quot;$@&quot;</button><button class="opt">printf &#x27;%s\n&#x27; &quot;$#&quot;</button><button class="opt">printf &#x27;%s\n&#x27; &quot;${1:-fallback}&quot;</button><div class="why" aria-live="polite">In the example, the result is “&lt;first report&gt; then &lt;second&gt;”.</div></div>
+<div class="q"><p>3. Use a default for an empty or missing first value. Which command fits?</p><button class="opt">printf &#x27;&lt;%s&gt;\n&#x27; &quot;$@&quot;</button><button class="opt">printf &#x27;%s\n&#x27; &quot;$#&quot;</button><button class="opt" data-right>printf &#x27;%s\n&#x27; &quot;${1:-fallback}&quot;</button><div class="why" aria-live="polite">In the example, the result is “first report”.</div></div>
+<div class="q"><p>4. Which expansion passes the original arguments separately?</p><button class="opt">&quot;$*&quot;</button><button class="opt" data-right>&quot;$@&quot;</button><button class="opt">&quot;$#&quot;</button><div class="why" aria-live="polite">Each quoted positional argument retains its own boundary.</div></div>
+<div class="q"><p>5. Which sample result goes with printf &#x27;%s\n&#x27; &quot;$#&quot;?</p><button class="opt" data-right>2</button><button class="opt">&lt;first report&gt; then &lt;second&gt;</button><button class="opt">first report</button><div class="why" aria-live="polite">Count positional arguments.</div></div>
+<div class="q"><p>6. Which sample result goes with printf &#x27;&lt;%s&gt;\n&#x27; &quot;$@&quot;?</p><button class="opt">first report</button><button class="opt" data-right>&lt;first report&gt; then &lt;second&gt;</button><button class="opt">2</button><div class="why" aria-live="polite">Print each supplied argument separately.</div></div>
+<div class="q"><p>7. Which sample result goes with printf &#x27;%s\n&#x27; &quot;${1:-fallback}&quot;?</p><button class="opt" data-right>first report</button><button class="opt">&lt;first report&gt; then &lt;second&gt;</button><button class="opt">2</button><div class="why" aria-live="polite">Use a default for an empty or missing first value.</div></div>
+<div class="q"><p>8. Review · Day 40. Which proves the HTTP server answered a request?</p><button class="opt" data-right>A 404 status</button><button class="opt">Connection refused</button><button class="opt">Failure to resolve a hostname</button><div class="why" aria-live="polite">A missing resource still produces an application-level response.</div></div>
+<div class="q"><p>9. Review · Day 32. Why can files vanish after a mount?</p><button class="opt">Mount always deletes old files</button><button class="opt" data-right>Another tree covers their path</button><button class="opt">Mount merges both directories</button><div class="why" aria-live="polite">Path lookup enters the attached filesystem.</div></div>
+<div class="q"><p>10. Review · Day 36. How many addresses fit a /26?</p><button class="opt">256</button><button class="opt">26</button><button class="opt" data-right>64</button><div class="why" aria-live="polite">Six remaining bits give two to the power of six.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">bash.1 · man7.org</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/coreutils.html">GNU Coreutils manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-40-http-diagnostics-from-a-linux-host.html">← Day 40: HTTP diagnostics from a Linux host</a>
+<a href="day-42-functions-return-values-and-local-state.html">Day 42: Functions, return values and local state →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

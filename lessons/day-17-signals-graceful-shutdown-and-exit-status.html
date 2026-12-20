@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 17: Signals, graceful shutdown and exit status · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-17-signals-graceful-shutdown-and-exit-status">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 4 · Day 17</p><h1>Signals, graceful shutdown and exit status</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Processes</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Signals notify a process of an event. A programme can handle TERM to stop accepting work and flush data. KILL gives no application cleanup opportunity. Verify the target and choose a controlled stop before escalation.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Start a disposable background job and save its PID → Confirm the test process identity → Stop and collect only that practice child"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Start a disposable background</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">job and save its PID</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Confirm the test process</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">identity</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Stop and collect only that</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">practice child</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Start a disposable background job and save its PID</h3><pre><code>sleep 90 &amp; worker=$!</code></pre><p class="small">Example result</p><pre><code>worker contains the new PID</code></pre><h3>2. Confirm the test process identity</h3><pre><code>ps -p &quot;$worker&quot; -o pid,comm</code></pre><p class="small">Example result</p><pre><code>1234 sleep</code></pre><h3>3. Stop and collect only that practice child</h3><pre><code>kill -TERM &quot;$worker&quot;; wait &quot;$worker&quot;; echo &quot;$?&quot;</code></pre><p class="small">Example result</p><pre><code>143 in Bash when terminated by TERM</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>The exclamation mark parameter records the latest background job’s PID. Capture it before launching another job. A PID can be reused after exit. For long-lived services let the service manager track the unit instead of trusting a historical PID copied from a log.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A worker leaves half-written reports when forcibly stopped.</strong></p><details><summary>Work through the diagnosis</summary><p>A catchable shutdown gives a worker a chance to finish or checkpoint work. Write to a temporary file and publish after validation. Configure enough stop time for the measured work. A process blocked in uninterruptible sleep may not respond until its kernel wait ends.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Run the commands in order in one Bash shell. Continue to the third command only after confirming the PID belongs to the running sleep you just started. For comparison run sleep 1 &amp; worker=$! and then wait &quot;$worker&quot;; echo &quot;$?&quot;.</p><details><summary>Check your work</summary><p>Bash commonly reports 128 plus signal 15 for the terminated child. A normal sleep returns zero. Record the exit status immediately before running another command.</p></details><p><a href="../labs/#week4">Week 4 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you shut down a busy worker?</h3><blockquote>I’d stop new assignments, request graceful termination and give active jobs a measured window to finish. I’d verify the queue and final output before declaring success.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Start a disposable background job and save its PID. Which command fits?</p><button class="opt">kill -TERM &quot;$worker&quot;; wait &quot;$worker&quot;; echo &quot;$?&quot;</button><button class="opt">ps -p &quot;$worker&quot; -o pid,comm</button><button class="opt" data-right>sleep 90 &amp; worker=$!</button><div class="why" aria-live="polite">In the example, the result is “worker contains the new PID”.</div></div>
+<div class="q"><p>2. Confirm the test process identity. Which command fits?</p><button class="opt">kill -TERM &quot;$worker&quot;; wait &quot;$worker&quot;; echo &quot;$?&quot;</button><button class="opt">sleep 90 &amp; worker=$!</button><button class="opt" data-right>ps -p &quot;$worker&quot; -o pid,comm</button><div class="why" aria-live="polite">In the example, the result is “1234 sleep”.</div></div>
+<div class="q"><p>3. Stop and collect only that practice child. Which command fits?</p><button class="opt">sleep 90 &amp; worker=$!</button><button class="opt" data-right>kill -TERM &quot;$worker&quot;; wait &quot;$worker&quot;; echo &quot;$?&quot;</button><button class="opt">ps -p &quot;$worker&quot; -o pid,comm</button><div class="why" aria-live="polite">In the example, the result is “143 in Bash when terminated by TERM”.</div></div>
+<div class="q"><p>4. Which signal can a programme handle for cleanup?</p><button class="opt" data-right>TERM</button><button class="opt">KILL</button><button class="opt">STOP</button><div class="why" aria-live="polite">KILL and STOP cannot be caught or ignored.</div></div>
+<div class="q"><p>5. Which sample result goes with sleep 90 &amp; worker=$!?</p><button class="opt" data-right>worker contains the new PID</button><button class="opt">143 in Bash when terminated by TERM</button><button class="opt">1234 sleep</button><div class="why" aria-live="polite">Start a disposable background job and save its PID.</div></div>
+<div class="q"><p>6. Which sample result goes with ps -p &quot;$worker&quot; -o pid,comm?</p><button class="opt">worker contains the new PID</button><button class="opt" data-right>1234 sleep</button><button class="opt">143 in Bash when terminated by TERM</button><div class="why" aria-live="polite">Confirm the test process identity.</div></div>
+<div class="q"><p>7. Which sample result goes with kill -TERM &quot;$worker&quot;; wait &quot;$worker&quot;; echo &quot;$?&quot;?</p><button class="opt">1234 sleep</button><button class="opt">worker contains the new PID</button><button class="opt" data-right>143 in Bash when terminated by TERM</button><div class="why" aria-live="polite">Stop and collect only that practice child.</div></div>
+<div class="q"><p>8. Review · Day 11. Which value is stored as a file’s owner?</p><button class="opt">Full display name</button><button class="opt" data-right>Numeric UID</button><button class="opt">Login shell</button><div class="why" aria-live="polite">Changing the displayed account name alone does not rewrite inode ownership.</div></div>
+<div class="q"><p>9. Review · Day 10. What can overwrite PIPESTATUS?</p><button class="opt">A comment on its own line</button><button class="opt">A space inside quotes</button><button class="opt" data-right>The next command</button><div class="why" aria-live="polite">Save the array before running another command.</div></div>
+<div class="q"><p>10. Review · Day 9. Why quote the wildcard?</p><button class="opt" data-right>Let find evaluate it at each level</button><button class="opt">Follow all symlinks</button><button class="opt">Make the search case insensitive</button><div class="why" aria-live="polite">The shell would otherwise expand it before find starts.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal.7 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-16-processes-parents-and-process-states.html">← Day 16: Processes, parents and process states</a>
+<a href="day-18-open-files-and-deleted-log-space.html">Day 18: Open files and deleted log space →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

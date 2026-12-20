@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 57: SSH client configuration and host identity · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-57-ssh-client-configuration-and-host-identity">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 12 · Day 57</p><h1>SSH client configuration and host identity</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Administration</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>SSH distinguishes the identity of the destination server from the user account requesting access. Check the effective hostname, user and port before interpreting an error. Verify unfamiliar host fingerprints using a trusted administrative channel.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Inspect effective local client settings without connecting → Look for a local host record → Check the private configuration directory mode"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Inspect effective local client</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">settings without connecting</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="129" fill="#1b2333" font-size="15" font-weight="700">Look for a local host record</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Check the private configuration</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">directory mode</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Inspect effective local client settings without connecting</h3><pre><code>ssh -G localhost | grep -E &#x27;^(hostname|user|port) &#x27;</code></pre><p class="small">Example result</p><pre><code>hostname localhost and port 22</code></pre><h3>2. Look for a local host record</h3><pre><code>ssh-keygen -F localhost</code></pre><p class="small">Example result</p><pre><code>A known_hosts entry if previously saved</code></pre><h3>3. Check the private configuration directory mode</h3><pre><code>stat -c &#x27;%a %n&#x27; &quot;$HOME/.ssh&quot;</code></pre><p class="small">Example result</p><pre><code>700 /home/alex/.ssh</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>OpenSSH configuration can apply several matching Host sections. For many options the first obtained value is used, so specific settings normally precede broad defaults. Inspect effective settings locally and verify aliases before investigating a remote authentication error.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A familiar server alias presents a changed host key after a rebuild.</strong></p><details><summary>Work through the diagnosis</summary><p>A legitimate rebuild can change host identity, but a different endpoint can produce the same warning. Stop and verify the new fingerprint through an independent trusted source. Confirm the alias and rebuild record before accepting an authorised update. Keep host verification enabled.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Use only the local configuration query. Compare the intended hostname and port with a fictional change ticket. Explain who can confirm a replacement fingerprint and what evidence you would retain.</p><details><summary>Check your work</summary><p>The server owner can confirm the fingerprint using the provider console or managed inventory. Record the approved change and destination. Do not remove trust records merely to make a warning disappear.</p></details><p><a href="../labs/#week12">Week 12 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>What should happen after an unexpected SSH host warning?</h3><blockquote>I’d stop the connection and confirm the destination and fingerprint through the server owner’s trusted channel before updating any local record.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Inspect effective local client settings without connecting. Which command fits?</p><button class="opt">ssh-keygen -F localhost</button><button class="opt">stat -c &#x27;%a %n&#x27; &quot;$HOME/.ssh&quot;</button><button class="opt" data-right>ssh -G localhost | grep -E &#x27;^(hostname|user|port) &#x27;</button><div class="why" aria-live="polite">In the example, the result is “hostname localhost and port 22”.</div></div>
+<div class="q"><p>2. Look for a local host record. Which command fits?</p><button class="opt" data-right>ssh-keygen -F localhost</button><button class="opt">stat -c &#x27;%a %n&#x27; &quot;$HOME/.ssh&quot;</button><button class="opt">ssh -G localhost | grep -E &#x27;^(hostname|user|port) &#x27;</button><div class="why" aria-live="polite">In the example, the result is “A known_hosts entry if previously saved”.</div></div>
+<div class="q"><p>3. Check the private configuration directory mode. Which command fits?</p><button class="opt">ssh-keygen -F localhost</button><button class="opt">ssh -G localhost | grep -E &#x27;^(hostname|user|port) &#x27;</button><button class="opt" data-right>stat -c &#x27;%a %n&#x27; &quot;$HOME/.ssh&quot;</button><div class="why" aria-live="polite">In the example, the result is “700 /home/alex/.ssh”.</div></div>
+<div class="q"><p>4. What does a server host key help verify?</p><button class="opt">The user’s group membership</button><button class="opt">The installed disk size</button><button class="opt" data-right>The destination’s identity</button><div class="why" aria-live="polite">Host authentication is separate from user authentication.</div></div>
+<div class="q"><p>5. Which sample result goes with ssh -G localhost | grep -E &#x27;^(hostname|user|port) &#x27;?</p><button class="opt">A known_hosts entry if previously saved</button><button class="opt">700 /home/alex/.ssh</button><button class="opt" data-right>hostname localhost and port 22</button><div class="why" aria-live="polite">Inspect effective local client settings without connecting.</div></div>
+<div class="q"><p>6. Which sample result goes with ssh-keygen -F localhost?</p><button class="opt">hostname localhost and port 22</button><button class="opt" data-right>A known_hosts entry if previously saved</button><button class="opt">700 /home/alex/.ssh</button><div class="why" aria-live="polite">Look for a local host record.</div></div>
+<div class="q"><p>7. Which sample result goes with stat -c &#x27;%a %n&#x27; &quot;$HOME/.ssh&quot;?</p><button class="opt">hostname localhost and port 22</button><button class="opt">A known_hosts entry if previously saved</button><button class="opt" data-right>700 /home/alex/.ssh</button><div class="why" aria-live="polite">Check the private configuration directory mode.</div></div>
+<div class="q"><p>8. Review · Day 55. What does a leading plus mean in the forward diff?</p><button class="opt" data-right>Line present on the candidate side</button><button class="opt">Line removed from the candidate</button><button class="opt">A guaranteed valid setting</button><div class="why" aria-live="polite">Diff describes text direction without interpreting application meaning.</div></div>
+<div class="q"><p>9. Review · Day 51. What does -C source change here?</p><button class="opt" data-right>Directory used for the following file arguments</button><button class="opt">Archive encryption</button><button class="opt">Compression algorithm</button><div class="why" aria-live="polite">The relative dot is interpreted from the chosen directory.</div></div>
+<div class="q"><p>10. Review · Day 49. Which calculation gives operations per second?</p><button class="opt">Latest counter alone</button><button class="opt" data-right>Change in completed operations divided by seconds</button><button class="opt">Total bytes divided by installed RAM</button><div class="why" aria-live="polite">An accumulated counter needs an interval and a baseline.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man.openbsd.org/ssh_config">ssh_config · man.openbsd.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-56-least-privilege-and-sudo-policy-review.html">← Day 56: Least privilege and sudo policy review</a>
+<a href="day-58-service-isolation-with-systemd.html">Day 58: Service isolation with systemd →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

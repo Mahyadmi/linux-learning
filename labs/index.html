@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Practice labs · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head" id="setup"><p class="kicker">Linux Learning · 12 projects</p><h1>Practice labs</h1></section>    <section class="card">
+      <h2>Prepare your workspace</h2>
+      <p>Use a disposable Ubuntu or Debian VM with Bash, systemd and an ordinary user account. Read each command before running it. Use a new empty directory for individual lesson examples. The weekly projects below use separate prepared folders. No administrator access is required for the supplied scripts.</p><p>You can also work entirely from the evidence printed in each project. The answer boxes check text locally. They do not execute shell commands.</p><a href="https://github.com/Mahyadmi/linux-learning/tree/main/labs">Inspect the scripts on GitHub</a><pre><code>git clone https://github.com/Mahyadmi/linux-learning.git
+cd linux-learning/labs
+export LABS=&quot;$PWD&quot;
+bash setup.sh</code></pre><p>Copy the printed practice root into ROOT below. Keep LABS and ROOT in the same terminal. Each run creates an independent temporary directory. Save your own notes elsewhere before restarting the VM.</p><pre><code>ROOT=&quot;/replace/with/printed/path&quot;
+cd &quot;$ROOT/week01&quot;</code></pre><p>For another project change week01 to its two-digit folder. For the automated checks run bash &quot;$LABS/verify.sh&quot;. It creates fresh data, tests a backup and restore, and checks the final script against faulty inputs. The simulations never edit system users, packages or mount points.</p>
+    </section>
+
+    <section class="card">
+      <h2>Choose a project</h2>
+      <ol><li><a href="#week1">Trace a release switch</a></li><li><a href="#week2">Produce an incident summary</a></li><li><a href="#week3">Design a read-only team folder</a></li><li><a href="#week4">Investigate a growing process table</a></li><li><a href="#week5">Review a maintenance proposal</a></li><li><a href="#week6">Reconstruct a failed scheduled report</a></li><li><a href="#week7">Diagnose an exhausted data volume</a></li><li><a href="#week8">Trace a request from route to response</a></li><li><a href="#week9">Protect the last good report</a></li><li><a href="#week10">Measure an I/O incident</a></li><li><a href="#week11">Restore a known configuration</a></li><li><a href="#week12">Recover a failed reporting service</a></li></ol>
+    </section>
+
+<div id="week1">    <section class="card lab">
+      <h2>Week 1 project · Trace a release switch</h2>
+      <p>A deployment changes current from v1 to v2. The support team expects every reader to see new. Trace which names actually change.</p><pre><code>current → releases/v1
+pinned is a hard link to releases/v1/report
+v1/report = old, v2/report = new</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week01</code>.</p><ol class="steps"><li>Draw the name-to-inode map before changing anything. Compare ls -li pinned current/report releases/*/report.</li><li>In the generated week01 directory only, use ln -sfn releases/v2 current. Read cat current/report and cat pinned separately.</li><li>Explain how to change the stable path back and why a running process could still hold the newer file.</li></ol><form data-answer="old"><label>What does pinned contain after the switch?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The hard link still names the original inode. The symbolic path now resolves to v2. Repoint current to releases/v1 to roll back future lookups. Existing open handles retain their previous objects.</p></details>
+    </section>
+
+</div><a href="../lessons/day-01-linux-distributions-and-your-first-server-inventory.html">Start this week’s lessons</a> · <a href="#setup">Back to setup</a><div id="week2">    <section class="card lab">
+      <h2>Week 2 project · Produce an incident summary</h2>
+      <p>Only the literal api.v1 service counts. The incident lead wants the number of failed requests and their mean latency. A similar service name must stay outside the calculation.</p><pre><code>api.v1 200 10
+apiXv1 503 20
+api.v1 503 80
+api.v1 500 120</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week02</code>.</p><ol class="steps"><li>Compare grep &#x27;api.v1&#x27; access with grep -F &#x27;api.v1&#x27; access. Explain why one adds an unrelated row.</li><li>Use awk to select the exact first field and a status of at least 500. Keep separate sum and count variables.</li><li>Try a filter that matches nothing. Return a clear message instead of dividing by zero. Explain how to identify a missing input.</li></ol><form data-answer="100"><label>What is the mean latency of the two relevant failures in ms?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>Use awk &#x27;$1==&quot;api.v1&quot; &amp;&amp; $2&gt;=500 {s+=$3;n++} END {if(n) print n,s/n; else print &quot;none&quot;}&#x27; access. The two latencies sum to 200. Keep the command exit status separate from a legitimate empty result.</p></details>
+    </section>
+
+</div><a href="../lessons/day-06-bash-quoting-expansion-and-filenames.html">Start this week’s lessons</a> · <a href="#setup">Back to setup</a><div id="week3">    <section class="card lab">
+      <h2>Week 3 project · Design a read-only team folder</h2>
+      <p>A reporting group should list and read reports but must not edit or remove them. Assume a non-owner group member, searchable ancestors and no extended ACLs. The training directory itself stays private to your account.</p><pre><code>team mode 740
+team/report mode 640
+member matches the group on both</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week03</code>.</p><ol class="steps"><li>Use stat to record the initial modes. Calculate the group bits required to list names, traverse the directory and read a report.</li><li>Apply chmod g+x team in week03. Compare the directory mode before and after. Record which permission still prevents deletion.</li><li>Model a second user outside the group. Explain how you would verify both results on an authorised multi-user test system without widening the private lab root.</li></ol><form data-answer="750"><label>What is the minimum resulting octal directory mode if owner and others stay unchanged?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>Group search adds one to the previous four. File read is already granted by 640. Without directory write the group cannot normally remove entries. An unrelated account gets no access. An owner test alone does not prove those results.</p></details>
+    </section>
+
+</div><a href="../lessons/day-11-users-groups-and-name-service-lookup.html">Start this week’s lessons</a> · <a href="#setup">Back to setup</a><div id="week4">    <section class="card lab">
+      <h2>Week 4 project · Investigate a growing process table</h2>
+      <p>A queue manager leaves completed children behind. Identify the responsible parent and choose a measure that can show whether a fix works.</p><pre><code>PID PPID STATE
+41 1 S
+50 41 Z
+51 41 Z
+52 41 S</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week04</code>.</p><ol class="steps"><li>Inspect the processes file with awk. Count zombies by parent, keeping the sleeping child separate.</li><li>Draw the tree. Explain why sending another termination signal to the completed workers cannot collect their exit information.</li><li>Design a follow-up observation after ten test jobs. Include successful jobs, remaining zombies and any growth in open descriptors.</li></ol><form data-answer="41"><label>Which parent PID needs investigation?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>Use awk &#x27;$3==&quot;Z&quot; {n[$2]++} END {for(p in n) print p,n[p]}&#x27; processes. The parent has two unreaped children. Verify that the count returns to baseline after the manager collects completed jobs.</p></details>
+    </section>
+
+</div><a href="../lessons/day-16-processes-parents-and-process-states.html">Start this week’s lessons</a> · <a href="#setup">Back to setup</a><div id="week5">    <section class="card lab">
+      <h2>Week 5 project · Review a maintenance proposal</h2>
+      <p>The dashboard is required during the maintenance window. Decide whether the supplied simulated package plan is acceptable. No packages will be changed.</p><pre><code>Inst client [1] (2)
+Remv dashboard [1]
+Inst library [1] (2)
+Conf client (2)</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week05</code>.</p><ol class="steps"><li>List planned installs, removals and configuration actions separately. Count the packages receiving an Inst line.</li><li>Identify the business impact and request a second plan that keeps the dashboard available. Check the dependencies and selected source of each changed package.</li><li>Write acceptance tests for the client and dashboard. Include the exact versions or snapshot needed to recover if the change fails.</li></ol><form data-answer="2"><label>How many packages have an Inst action?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The client and library have installation actions. Conf repeats the client at a later step. Block this plan pending a compatible dependency set or agreed downtime. Verify both client requests and dashboard availability after any approved change.</p></details>
+    </section>
+
+</div><a href="../lessons/day-21-apt-dpkg-and-installed-packages.html">Start this week’s lessons</a> · <a href="#setup">Back to setup</a><div id="week6">    <section class="card lab">
+      <h2>Week 6 project · Reconstruct a failed scheduled report</h2>
+      <p>Study a failed invocation and validate a separate minimal replacement unit. Keep the unit local. The supplied journal is a fixture and the minimal service only prints ready.</p><pre><code>09:00 report started
+09:01 missing input
+09:01 exit=2
+09:03 start limit reached</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week06</code>.</p><ol class="steps"><li>Read journal in time order. Mark the first application error and the later supervisor symptom.</li><li>Inspect report.service. On a VM with a running user manager, try systemd-analyze --user verify ./report.service without installing the file.</li><li>Write a runbook covering input availability, working directory, result code and freshness of the generated output. Identify what the example unit cannot prove.</li></ol><form data-answer="09:01"><label>Which minute contains the earliest actionable error? Enter HH:MM.<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The missing input precedes the rate limit. A syntactically valid unit can still run the wrong programme. Check the required input under the service identity, then verify a controlled execution and the actual report.</p></details>
+    </section>
+
+</div><a href="../lessons/day-26-boot-sequence-and-systemd-targets.html">Start this week’s lessons</a> · <a href="#setup">Back to setup</a><div id="week7">    <section class="card lab">
+      <h2>Week 7 project · Diagnose an exhausted data volume</h2>
+      <p>A writer fails on /srv/reports. Decide whether buying more capacity is the right first response using the two storage records.</p><pre><code>device blocks_free inodes_free mount
+vda2 900000 40000 /
+vdb1 320000 0 /srv/reports</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week07</code>.</p><ol class="steps"><li>Use the supplied storage table to associate the failing path with the correct filesystem. Compare free blocks with available inodes.</li><li>Plan how to rank the responsible subdirectories by entry count. Avoid scanning the entire host unnecessarily.</li><li>Draft a retention decision for old queue entries. Include the owner who can confirm completed work and checks to run after any approved cleanup.</li></ol><form data-answer="vdb1"><label>Which device has exhausted its inode supply?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The more specific data mount has free blocks but zero free inodes. Confirm with df -i on the actual path and scope du --inodes to that volume. Stop the excessive producer first and verify a new test file can be created after authorised remediation.</p></details>
+    </section>
+
+</div><a href="../lessons/day-31-block-devices-partitions-and-filesystems.html">Start this week’s lessons</a> · <a href="#setup">Back to setup</a><div id="week8">    <section class="card lab">
+      <h2>Week 8 project · Trace a request from route to response</h2>
+      <p>A monitoring check must retrieve the exact text ok. Investigate the paper route and independently exercise a loopback server using the ready fixture.</p><pre><code>192.0.2.70/26
+198.51.100.0/24 via 192.0.2.2
+default via 192.0.2.1
+GET /ready → 200 ok</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week08</code>.</p><ol class="steps"><li>Use the supplied routes only for a paper exercise. Identify the most specific route for 198.51.100.20. Flag that both illustrated gateways fall outside the /26 and would need separate reachability.</li><li>Inside week08 run python3 -m http.server 8000 --bind 127.0.0.1. In a second terminal compare curl -i for /ready and /missing on http://127.0.0.1:8000.</li><li>Stop your own server with Ctrl+C and repeat. Distinguish an HTTP failure from failure to establish a connection. Design a body assertion.</li></ol><form data-answer="404"><label>Which HTTP status should the missing file produce while the server runs?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The /24 selects the .2 gateway on paper but it also needs a valid next-hop path. A missing resource produces an HTTP response, while connection refusal produces none. A successful check must compare the body with ok as well.</p></details>
+    </section>
+
+</div><a href="../lessons/day-36-interfaces-addresses-and-subnet-boundaries.html">Start this week’s lessons</a> · <a href="#setup">Back to setup</a><div id="week9">    <section class="card lab">
+      <h2>Week 9 project · Protect the last good report</h2>
+      <p>A nightly job reads events and writes a count of failures. The previous report must survive missing input and an unexpected empty dataset.</p><pre><code>events contains api 200 and api 503
+report contains old report</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week09</code>.</p><ol class="steps"><li>Design a Bash function that takes one input path, validates readability and prints only the number of failed rows. Keep diagnostics on standard error.</li><li>Write to a temporary file in week09. Check the producer status and the output format before a same-directory rename. Compare the result with the original file.</li><li>Try a nonexistent path, then a valid dataset with no errors. Explain the difference between a valid zero and no usable rows.</li></ol><form data-answer="1"><label>How many 5xx rows are in the supplied input?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>Use awk &#x27;NF!=2 {bad=1} $2&gt;=500 &amp;&amp; $2&lt;600 {n++} END {if(bad || NR==0) exit 1; print n+0}&#x27; events as a starting point. Validate the status field too. Only publish on success and quote every path. See the final project for a complete guarded writer.</p></details>
+    </section>
+
+</div><a href="../lessons/day-41-bash-scripts-arguments-and-validation.html">Start this week’s lessons</a> · <a href="#setup">Back to setup</a><div id="week10">    <section class="card lab">
+      <h2>Week 10 project · Measure an I/O incident</h2>
+      <p>A service slows down during backup. Quantify read throughput, mean latency and stall share from two samples before proposing a cause.</p><pre><code>seconds reads sectors milliseconds stall_us
+0 1000 8000 2000 12000000
+10 1200 11200 3000 14500000</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week10</code>.</p><ol class="steps"><li>Subtract each initial value from its final value. Convert the sectors to KiB using 512-byte units and divide by the time interval.</li><li>Divide accumulated read milliseconds by completed reads. Convert the pressure delta from microseconds into a fraction of the ten-second interval.</li><li>Explain what comparison with a quiet window would strengthen the backup hypothesis. List two reasons these figures alone cannot establish the cause.</li></ol><form data-answer="25"><label>What percentage of this interval had some I/O stall? Enter a number.<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>There were 20 reads per second at 160 KiB per second and 5 ms per read. Stalled time increased by 2.5 seconds. Compare the same service workload with and without the backup. Concurrent processes and shared storage can confound the result.</p></details>
+    </section>
+
+</div><a href="../lessons/day-46-structured-logs-and-request-correlation.html">Start this week’s lessons</a> · <a href="#setup">Back to setup</a><div id="week11">    <section class="card lab">
+      <h2>Week 11 project · Restore a known configuration</h2>
+      <p>The live port is about to change. Capture the original state, simulate a bad edit and restore into a separate folder. Keep the original reference outside the restored tree.</p><pre><code>source/report contains approved
+source/settings contains port=8000
+restore starts empty</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week11</code>.</p><ol class="steps"><li>From week11 run (cd source &amp;&amp; sha256sum report settings) &gt; manifest and tar -czf snapshot.tar.gz -C source . before editing any files.</li><li>Set the practice source/settings to port=9000. List your archive and extract it into restore. Run (cd restore &amp;&amp; sha256sum -c ../manifest).</li><li>Compare both directories with diff -ru. Record a rollback decision and explain how you would test a real service after restoring its configuration.</li></ol><form data-answer="8000"><label>Which port belongs in the recovered configuration?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The original manifest should verify both restored files. Only settings differs from the modified source. A matching checksum cannot prove that a new process actually loaded the recovered configuration. Verify the listener and a client request too.</p></details>
+    </section>
+
+</div><a href="../lessons/day-51-creating-and-inspecting-tar-backups.html">Start this week’s lessons</a> · <a href="#setup">Back to setup</a><div id="week12">    <section class="card lab">
+      <h2>Week 12 project · Recover a failed reporting service</h2>
+      <p>A training service claims success after writing an empty report to fallback storage. The lab uses two directories to model storage selection. It does not perform a real mount or require root.</p><pre><code>Expected destination: expected/daily.csv
+09:00 required volume unavailable
+09:04 missing input
+09:05 formatter exited 0
+09:05 empty fallback publication</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week12</code>.</p><ol class="steps"><li>Read events and compare both daily.csv files. Record the prior valid row. Identify why a successful final stage can hide the missing input. Copy the original expected/daily.csv to a separate practice reference.</li><li>Run bash &quot;$LABS/publish.sh&quot; missing expected and bash &quot;$LABS/publish.sh&quot; incoming.csv fallback from week12. Both should fail. Use cmp to prove the previous report is unchanged. Inspect the script’s validation and cleanup.</li><li>Run bash &quot;$LABS/publish.sh&quot; incoming.csv expected. Compare the published rows with incoming.csv, verify the fallback file stayed empty and draft a recovery notice. For a real system add an actual mount identity check and a consumer read test.</li></ol><form data-answer="27"><label>What is the sum of the two validated counts, 12 and 15?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The two business dates must be present once and in order. The script rejects a wrong directory and malformed input before replacing the file. Its name check models a destination rule only. A live implementation also needs mount verification, concurrency control, durable storage, the correct reader permissions and monitored freshness.</p></details>
+    </section>
+
+</div><a href="../lessons/day-56-least-privilege-and-sudo-policy-review.html">Start this week’s lessons</a> · <a href="#setup">Back to setup</a>  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

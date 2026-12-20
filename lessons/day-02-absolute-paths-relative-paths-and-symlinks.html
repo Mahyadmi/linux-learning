@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 2: Absolute paths, relative paths and symlinks · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-02-absolute-paths-relative-paths-and-symlinks">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 1 · Day 2</p><h1>Absolute paths, relative paths and symlinks</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Foundations</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A file path is a series of lookups. A leading slash begins at the process root. A relative path starts in its working directory. Bash may remember the logical route through a symlink even when the physical directory has a different name.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Print the logical working directory → Resolve the physical directory → Read the stored target of the link"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Print the logical working</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">directory</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="129" fill="#1b2333" font-size="15" font-weight="700">Resolve the physical directory</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Read the stored target of the</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">link</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Print the logical working directory</h3><pre><code>pwd -L</code></pre><p class="small">Example result</p><pre><code>/srv/current</code></pre><h3>2. Resolve the physical directory</h3><pre><code>pwd -P</code></pre><p class="small">Example result</p><pre><code>/srv/releases/v2</code></pre><h3>3. Read the stored target of the link</h3><pre><code>readlink /srv/current</code></pre><p class="small">Example result</p><pre><code>releases/v2</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>In Bash, cd .. normally follows the logical directory recorded in PWD. A utility resolving a relative path containing .. may instead use the physical parent. Compare cd -P with the default inside a subshell to keep your original session in place.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>After switching current to v3, a long-running shell still reads v2.</strong></p><details><summary>Work through the diagnosis</summary><p>Changing a symlink affects future lookups. A process that already entered the old directory retains a reference to it. Compare the physical working directory with the current target, then enter the absolute path again. A relative symlink is resolved from its own parent directory.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Run mkdir -p releases/v2 releases/v3 and ln -s releases/v2 current in a fresh directory. Enter current with cd current. Compare both pwd modes. Return with cd - and inspect readlink current.</p><details><summary>Check your work</summary><p>The logical name ends in current. The physical name ends in releases/v2. From the lab root, readlink current prints releases/v2. Use cd - to return after the first cd.</p></details><p><a href="../labs/#week1">Week 1 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>Why did a shell and a new login see different releases?</h3><blockquote>I’d compare their physical working directories and the current symlink target. A new lookup follows the updated link while an existing process may still be using the old directory.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Print the logical working directory. Which command fits?</p><button class="opt">pwd -P</button><button class="opt">readlink /srv/current</button><button class="opt" data-right>pwd -L</button><div class="why" aria-live="polite">In the example, the result is “/srv/current”.</div></div>
+<div class="q"><p>2. Resolve the physical directory. Which command fits?</p><button class="opt" data-right>pwd -P</button><button class="opt">readlink /srv/current</button><button class="opt">pwd -L</button><div class="why" aria-live="polite">In the example, the result is “/srv/releases/v2”.</div></div>
+<div class="q"><p>3. Read the stored target of the link. Which command fits?</p><button class="opt" data-right>readlink /srv/current</button><button class="opt">pwd -L</button><button class="opt">pwd -P</button><div class="why" aria-live="polite">In the example, the result is “releases/v2”.</div></div>
+<div class="q"><p>4. Where does a relative symlink target begin?</p><button class="opt">Always in the home directory</button><button class="opt" data-right>In the directory containing the link</button><button class="opt">Always at the filesystem root</button><div class="why" aria-live="polite">Moving the link can therefore change what it resolves to.</div></div>
+<div class="q"><p>5. Which sample result goes with pwd -L?</p><button class="opt">/srv/releases/v2</button><button class="opt" data-right>/srv/current</button><button class="opt">releases/v2</button><div class="why" aria-live="polite">Print the logical working directory.</div></div>
+<div class="q"><p>6. Which sample result goes with pwd -P?</p><button class="opt" data-right>/srv/releases/v2</button><button class="opt">/srv/current</button><button class="opt">releases/v2</button><div class="why" aria-live="polite">Resolve the physical directory.</div></div>
+<div class="q"><p>7. Which sample result goes with readlink /srv/current?</p><button class="opt">/srv/releases/v2</button><button class="opt" data-right>releases/v2</button><button class="opt">/srv/current</button><div class="why" aria-live="polite">Read the stored target of the link.</div></div>
+<div class="q"><p>8. Preview · Day 3. What must hard links share?</p><button class="opt">Only file size</button><button class="opt" data-right>Filesystem and inode</button><button class="opt">Only a parent directory</button><div class="why" aria-live="polite">An inode number has meaning within its own filesystem.</div></div>
+<div class="q"><p>9. Preview · Day 4. Which ordering combines both streams?</p><button class="opt">2&gt;&amp;1 &gt;log</button><button class="opt">&gt;log 2&gt;errors</button><button class="opt" data-right>&gt;log 2&gt;&amp;1</button><div class="why" aria-live="polite">Redirect normal output before duplicating its destination.</div></div>
+<div class="q"><p>10. Preview · Day 5. Which location fits a Unix socket rebuilt on startup?</p><button class="opt">/etc/reporter</button><button class="opt" data-right>/run/reporter</button><button class="opt">/usr/share/doc</button><div class="why" aria-live="polite">The socket belongs to a running instance.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">path_resolution.7 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-01-linux-distributions-and-your-first-server-inventory.html">← Day 1: Linux, distributions and your first server inventory</a>
+<a href="day-03-inodes-hard-links-and-symbolic-links.html">Day 3: Inodes, hard links and symbolic links →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

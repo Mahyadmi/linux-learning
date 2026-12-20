@@ -1,0 +1,475 @@
+{
+  "title": "Linux Learning",
+  "weeks": [
+    {
+      "week": 1,
+      "theme": "Linux and the filesystem"
+    },
+    {
+      "week": 2,
+      "theme": "Bash and text processing"
+    },
+    {
+      "week": 3,
+      "theme": "Identity and permissions"
+    },
+    {
+      "week": 4,
+      "theme": "Processes and performance"
+    },
+    {
+      "week": 5,
+      "theme": "Package administration"
+    },
+    {
+      "week": 6,
+      "theme": "Boot and systemd"
+    },
+    {
+      "week": 7,
+      "theme": "Storage and mounts"
+    },
+    {
+      "week": 8,
+      "theme": "Networks and services"
+    },
+    {
+      "week": 9,
+      "theme": "Shell automation"
+    },
+    {
+      "week": 10,
+      "theme": "Monitoring and diagnostics"
+    },
+    {
+      "week": 11,
+      "theme": "Backup and recovery"
+    },
+    {
+      "week": 12,
+      "theme": "Service administration and capstone"
+    }
+  ],
+  "lessons": [
+    {
+      "day": 1,
+      "week": 1,
+      "slug": "day-01-linux-distributions-and-your-first-server-inventory",
+      "title": "Linux, distributions and your first server inventory",
+      "published": true
+    },
+    {
+      "day": 2,
+      "week": 1,
+      "slug": "day-02-absolute-paths-relative-paths-and-symlinks",
+      "title": "Absolute paths, relative paths and symlinks",
+      "published": true
+    },
+    {
+      "day": 3,
+      "week": 1,
+      "slug": "day-03-inodes-hard-links-and-symbolic-links",
+      "title": "Inodes, hard links and symbolic links",
+      "published": true
+    },
+    {
+      "day": 4,
+      "week": 1,
+      "slug": "day-04-streams-redirection-and-file-descriptors",
+      "title": "Streams, redirection and file descriptors",
+      "published": true
+    },
+    {
+      "day": 5,
+      "week": 1,
+      "slug": "day-05-the-linux-filesystem-hierarchy",
+      "title": "The Linux filesystem hierarchy",
+      "published": true
+    },
+    {
+      "day": 6,
+      "week": 2,
+      "slug": "day-06-bash-quoting-expansion-and-filenames",
+      "title": "Bash quoting, expansion and filenames",
+      "published": true
+    },
+    {
+      "day": 7,
+      "week": 2,
+      "slug": "day-07-searching-logs-with-grep-and-regular-expressions",
+      "title": "Searching logs with grep and regular expressions",
+      "published": true
+    },
+    {
+      "day": 8,
+      "week": 2,
+      "slug": "day-08-text-processing-with-sed-awk-and-sort",
+      "title": "Text processing with sed, awk and sort",
+      "published": true
+    },
+    {
+      "day": 9,
+      "week": 2,
+      "slug": "day-09-finding-files-and-handling-unusual-names",
+      "title": "Finding files and handling unusual names",
+      "published": true
+    },
+    {
+      "day": 10,
+      "week": 2,
+      "slug": "day-10-pipelines-and-reliable-exit-handling",
+      "title": "Pipelines and reliable exit handling",
+      "published": true
+    },
+    {
+      "day": 11,
+      "week": 3,
+      "slug": "day-11-users-groups-and-name-service-lookup",
+      "title": "Users, groups and name service lookup",
+      "published": true
+    },
+    {
+      "day": 12,
+      "week": 3,
+      "slug": "day-12-process-credentials-and-group-changes",
+      "title": "Process credentials and group changes",
+      "published": true
+    },
+    {
+      "day": 13,
+      "week": 3,
+      "slug": "day-13-file-modes-and-directory-traversal",
+      "title": "File modes and directory traversal",
+      "published": true
+    },
+    {
+      "day": 14,
+      "week": 3,
+      "slug": "day-14-default-permissions-umask-and-shared-folders",
+      "title": "Default permissions, umask and shared folders",
+      "published": true
+    },
+    {
+      "day": 15,
+      "week": 3,
+      "slug": "day-15-access-control-lists-and-effective-rights",
+      "title": "Access control lists and effective rights",
+      "published": true
+    },
+    {
+      "day": 16,
+      "week": 4,
+      "slug": "day-16-processes-parents-and-process-states",
+      "title": "Processes, parents and process states",
+      "published": true
+    },
+    {
+      "day": 17,
+      "week": 4,
+      "slug": "day-17-signals-graceful-shutdown-and-exit-status",
+      "title": "Signals, graceful shutdown and exit status",
+      "published": true
+    },
+    {
+      "day": 18,
+      "week": 4,
+      "slug": "day-18-open-files-and-deleted-log-space",
+      "title": "Open files and deleted log space",
+      "published": true
+    },
+    {
+      "day": 19,
+      "week": 4,
+      "slug": "day-19-load-average-and-cpu-saturation",
+      "title": "Load average and CPU saturation",
+      "published": true
+    },
+    {
+      "day": 20,
+      "week": 4,
+      "slug": "day-20-memory-page-cache-and-swap-activity",
+      "title": "Memory, page cache and swap activity",
+      "published": true
+    },
+    {
+      "day": 21,
+      "week": 5,
+      "slug": "day-21-apt-dpkg-and-installed-packages",
+      "title": "APT, dpkg and installed packages",
+      "published": true
+    },
+    {
+      "day": 22,
+      "week": 5,
+      "slug": "day-22-repositories-metadata-and-dependencies",
+      "title": "Repositories, metadata and dependencies",
+      "published": true
+    },
+    {
+      "day": 23,
+      "week": 5,
+      "slug": "day-23-file-ownership-and-package-integrity",
+      "title": "File ownership and package integrity",
+      "published": true
+    },
+    {
+      "day": 24,
+      "week": 5,
+      "slug": "day-24-upgrade-planning-and-dependency-conflicts",
+      "title": "Upgrade planning and dependency conflicts",
+      "published": true
+    },
+    {
+      "day": 25,
+      "week": 5,
+      "slug": "day-25-package-priorities-and-maintenance-records",
+      "title": "Package priorities and maintenance records",
+      "published": true
+    },
+    {
+      "day": 26,
+      "week": 6,
+      "slug": "day-26-boot-sequence-and-systemd-targets",
+      "title": "Boot sequence and systemd targets",
+      "published": true
+    },
+    {
+      "day": 27,
+      "week": 6,
+      "slug": "day-27-systemctl-and-unit-states",
+      "title": "systemctl and unit states",
+      "published": true
+    },
+    {
+      "day": 28,
+      "week": 6,
+      "slug": "day-28-writing-and-validating-a-systemd-service",
+      "title": "Writing and validating a systemd service",
+      "published": true
+    },
+    {
+      "day": 29,
+      "week": 6,
+      "slug": "day-29-the-systemd-journal-and-failure-timelines",
+      "title": "The systemd journal and failure timelines",
+      "published": true
+    },
+    {
+      "day": 30,
+      "week": 6,
+      "slug": "day-30-timers-dependencies-and-missed-jobs",
+      "title": "Timers, dependencies and missed jobs",
+      "published": true
+    },
+    {
+      "day": 31,
+      "week": 7,
+      "slug": "day-31-block-devices-partitions-and-filesystems",
+      "title": "Block devices, partitions and filesystems",
+      "published": true
+    },
+    {
+      "day": 32,
+      "week": 7,
+      "slug": "day-32-mount-points-and-hidden-files",
+      "title": "Mount points and hidden files",
+      "published": true
+    },
+    {
+      "day": 33,
+      "week": 7,
+      "slug": "day-33-disk-blocks-inodes-and-capacity-alerts",
+      "title": "Disk blocks, inodes and capacity alerts",
+      "published": true
+    },
+    {
+      "day": 34,
+      "week": 7,
+      "slug": "day-34-disk-accounting-sparse-files-and-du",
+      "title": "Disk accounting, sparse files and du",
+      "published": true
+    },
+    {
+      "day": 35,
+      "week": 7,
+      "slug": "day-35-persistent-mounts-and-fstab-validation",
+      "title": "Persistent mounts and fstab validation",
+      "published": true
+    },
+    {
+      "day": 36,
+      "week": 8,
+      "slug": "day-36-interfaces-addresses-and-subnet-boundaries",
+      "title": "Interfaces, addresses and subnet boundaries",
+      "published": true
+    },
+    {
+      "day": 37,
+      "week": 8,
+      "slug": "day-37-routing-tables-and-source-selection",
+      "title": "Routing tables and source selection",
+      "published": true
+    },
+    {
+      "day": 38,
+      "week": 8,
+      "slug": "day-38-dns-nss-and-resolver-behaviour",
+      "title": "DNS, NSS and resolver behaviour",
+      "published": true
+    },
+    {
+      "day": 39,
+      "week": 8,
+      "slug": "day-39-tcp-listeners-sockets-and-local-reachability",
+      "title": "TCP listeners, sockets and local reachability",
+      "published": true
+    },
+    {
+      "day": 40,
+      "week": 8,
+      "slug": "day-40-http-diagnostics-from-a-linux-host",
+      "title": "HTTP diagnostics from a Linux host",
+      "published": true
+    },
+    {
+      "day": 41,
+      "week": 9,
+      "slug": "day-41-bash-scripts-arguments-and-validation",
+      "title": "Bash scripts, arguments and validation",
+      "published": true
+    },
+    {
+      "day": 42,
+      "week": 9,
+      "slug": "day-42-functions-return-values-and-local-state",
+      "title": "Functions, return values and local state",
+      "published": true
+    },
+    {
+      "day": 43,
+      "week": 9,
+      "slug": "day-43-error-handling-and-atomic-publication",
+      "title": "Error handling and atomic publication",
+      "published": true
+    },
+    {
+      "day": 44,
+      "week": 9,
+      "slug": "day-44-preventing-overlapping-jobs-with-flock",
+      "title": "Preventing overlapping jobs with flock",
+      "published": true
+    },
+    {
+      "day": 45,
+      "week": 9,
+      "slug": "day-45-cron-schedules-and-reproducible-environments",
+      "title": "Cron schedules and reproducible environments",
+      "published": true
+    },
+    {
+      "day": 46,
+      "week": 10,
+      "slug": "day-46-structured-logs-and-request-correlation",
+      "title": "Structured logs and request correlation",
+      "published": true
+    },
+    {
+      "day": 47,
+      "week": 10,
+      "slug": "day-47-log-rotation-and-retention",
+      "title": "Log rotation and retention",
+      "published": true
+    },
+    {
+      "day": 48,
+      "week": 10,
+      "slug": "day-48-time-synchronisation-and-incident-timelines",
+      "title": "Time synchronisation and incident timelines",
+      "published": true
+    },
+    {
+      "day": 49,
+      "week": 10,
+      "slug": "day-49-disk-i-o-counters-and-latency",
+      "title": "Disk I/O counters and latency",
+      "published": true
+    },
+    {
+      "day": 50,
+      "week": 10,
+      "slug": "day-50-pressure-stall-information-and-bottlenecks",
+      "title": "Pressure stall information and bottlenecks",
+      "published": true
+    },
+    {
+      "day": 51,
+      "week": 11,
+      "slug": "day-51-creating-and-inspecting-tar-backups",
+      "title": "Creating and inspecting tar backups",
+      "published": true
+    },
+    {
+      "day": 52,
+      "week": 11,
+      "slug": "day-52-backup-manifests-and-integrity-checks",
+      "title": "Backup manifests and integrity checks",
+      "published": true
+    },
+    {
+      "day": 53,
+      "week": 11,
+      "slug": "day-53-incremental-copies-with-rsync",
+      "title": "Incremental copies with rsync",
+      "published": true
+    },
+    {
+      "day": 54,
+      "week": 11,
+      "slug": "day-54-restore-drills-rpo-and-rto",
+      "title": "Restore drills, RPO and RTO",
+      "published": true
+    },
+    {
+      "day": 55,
+      "week": 11,
+      "slug": "day-55-comparing-configurations-and-planning-rollback",
+      "title": "Comparing configurations and planning rollback",
+      "published": true
+    },
+    {
+      "day": 56,
+      "week": 12,
+      "slug": "day-56-least-privilege-and-sudo-policy-review",
+      "title": "Least privilege and sudo policy review",
+      "published": true
+    },
+    {
+      "day": 57,
+      "week": 12,
+      "slug": "day-57-ssh-client-configuration-and-host-identity",
+      "title": "SSH client configuration and host identity",
+      "published": true
+    },
+    {
+      "day": 58,
+      "week": 12,
+      "slug": "day-58-service-isolation-with-systemd",
+      "title": "Service isolation with systemd",
+      "published": true
+    },
+    {
+      "day": 59,
+      "week": 12,
+      "slug": "day-59-namespaces-cgroups-and-container-limits",
+      "title": "Namespaces, cgroups and container limits",
+      "published": true
+    },
+    {
+      "day": 60,
+      "week": 12,
+      "slug": "day-60-final-project-and-linux-administration-interviews",
+      "title": "Final project and Linux administration interviews",
+      "published": true
+    }
+  ]
+}

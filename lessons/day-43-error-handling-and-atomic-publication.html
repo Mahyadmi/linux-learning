@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 43: Error handling and atomic publication · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-43-error-handling-and-atomic-publication">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 9 · Day 43</p><h1>Error handling and atomic publication</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Automation</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A producer can fail after writing part of a report. Write to a temporary file beside the target, validate the contents and rename only after success. A same-filesystem rename can replace the directory entry atomically for new opens.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Allocate a unique file beside the final report → Write a candidate before publishing it → Require a matching line before replacing the target"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Allocate a unique file beside</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">the final report</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Write a candidate before</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">publishing it</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Require a matching line before</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">replacing the target</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Allocate a unique file beside the final report</h3><pre><code>tmp=$(mktemp ./next.XXXXXX)</code></pre><p class="small">Example result</p><pre><code>./next.a1b2c3</code></pre><h3>2. Write a candidate before publishing it</h3><pre><code>printf &#x27;complete\n&#x27; &gt; &quot;$tmp&quot;</code></pre><p class="small">Example result</p><pre><code>Candidate holds one line</code></pre><h3>3. Require a matching line before replacing the target</h3><pre><code>grep -qx complete &quot;$tmp&quot; &amp;&amp; mv -- &quot;$tmp&quot; report</code></pre><p class="small">Example result</p><pre><code>report contains complete</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>Use a cleanup trap for unpublished temporary files in a dedicated script. Verify that its path came from a successful mktemp before using it. Readers already holding the previous file can finish reading it even after the new name is visible to later readers.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A reader sometimes sees an empty report while the generator is running.</strong></p><details><summary>Work through the diagnosis</summary><p>Opening the live path for writing truncates it immediately. A temporary file avoids that window. A rename on another filesystem may become a copy operation. Atomic visibility also differs from crash durability, which can require file and directory synchronisation. Check the generator status as well as the content.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Create a practice report containing old. Try the sequence with a candidate containing partial instead of complete. Read the original, then retry successfully. Check the new mode and consider a second line containing an error.</p><details><summary>Check your work</summary><p>The first validation fails and old stays visible. The valid candidate replaces it. The example grep checks for a matching line, so also validate row count and writer success for a strict one-line format. mktemp may leave more restrictive permissions.</p></details><p><a href="../labs/#week9">Week 9 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>What does atomic publication leave unsolved?</h3><blockquote>It protects the visibility of the name change. I still need validation, appropriate ownership, concurrent writer control and a separate durability strategy.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Allocate a unique file beside the final report. Which command fits?</p><button class="opt">printf &#x27;complete\n&#x27; &gt; &quot;$tmp&quot;</button><button class="opt">grep -qx complete &quot;$tmp&quot; &amp;&amp; mv -- &quot;$tmp&quot; report</button><button class="opt" data-right>tmp=$(mktemp ./next.XXXXXX)</button><div class="why" aria-live="polite">In the example, the result is “./next.a1b2c3”.</div></div>
+<div class="q"><p>2. Write a candidate before publishing it. Which command fits?</p><button class="opt">tmp=$(mktemp ./next.XXXXXX)</button><button class="opt">grep -qx complete &quot;$tmp&quot; &amp;&amp; mv -- &quot;$tmp&quot; report</button><button class="opt" data-right>printf &#x27;complete\n&#x27; &gt; &quot;$tmp&quot;</button><div class="why" aria-live="polite">In the example, the result is “Candidate holds one line”.</div></div>
+<div class="q"><p>3. Require a matching line before replacing the target. Which command fits?</p><button class="opt" data-right>grep -qx complete &quot;$tmp&quot; &amp;&amp; mv -- &quot;$tmp&quot; report</button><button class="opt">tmp=$(mktemp ./next.XXXXXX)</button><button class="opt">printf &#x27;complete\n&#x27; &gt; &quot;$tmp&quot;</button><div class="why" aria-live="polite">In the example, the result is “report contains complete”.</div></div>
+<div class="q"><p>4. Why place the temporary file beside the target?</p><button class="opt">Force the process to run as root</button><button class="opt" data-right>Keep the rename on one filesystem</button><button class="opt">Make the file public</button><div class="why" aria-live="polite">A cross-filesystem move may require copying the contents.</div></div>
+<div class="q"><p>5. Which sample result goes with tmp=$(mktemp ./next.XXXXXX)?</p><button class="opt">Candidate holds one line</button><button class="opt" data-right>./next.a1b2c3</button><button class="opt">report contains complete</button><div class="why" aria-live="polite">Allocate a unique file beside the final report.</div></div>
+<div class="q"><p>6. Which sample result goes with printf &#x27;complete\n&#x27; &gt; &quot;$tmp&quot;?</p><button class="opt">report contains complete</button><button class="opt">./next.a1b2c3</button><button class="opt" data-right>Candidate holds one line</button><div class="why" aria-live="polite">Write a candidate before publishing it.</div></div>
+<div class="q"><p>7. Which sample result goes with grep -qx complete &quot;$tmp&quot; &amp;&amp; mv -- &quot;$tmp&quot; report?</p><button class="opt">Candidate holds one line</button><button class="opt" data-right>report contains complete</button><button class="opt">./next.a1b2c3</button><div class="why" aria-live="polite">Require a matching line before replacing the target.</div></div>
+<div class="q"><p>8. Review · Day 36. How many addresses fit a /26?</p><button class="opt" data-right>64</button><button class="opt">256</button><button class="opt">26</button><div class="why" aria-live="polite">Six remaining bits give two to the power of six.</div></div>
+<div class="q"><p>9. Review · Day 34. Which measurement includes holes in file length?</p><button class="opt">Free inode count</button><button class="opt" data-right>Apparent size</button><button class="opt">Only allocated blocks</button><div class="why" aria-live="polite">Logical offsets span both holes and stored data.</div></div>
+<div class="q"><p>10. Review · Day 41. Which expansion passes the original arguments separately?</p><button class="opt" data-right>&quot;$@&quot;</button><button class="opt">&quot;$*&quot;</button><button class="opt">&quot;$#&quot;</button><div class="why" aria-live="polite">Each quoted positional argument retains its own boundary.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">bash.1 · man7.org</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/coreutils.html">GNU Coreutils manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-42-functions-return-values-and-local-state.html">← Day 42: Functions, return values and local state</a>
+<a href="day-44-preventing-overlapping-jobs-with-flock.html">Day 44: Preventing overlapping jobs with flock →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 20: Memory, page cache and swap activity · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-20-memory-page-cache-and-swap-activity">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 4 · Day 20</p><h1>Memory, page cache and swap activity</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Processes</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Linux uses spare memory for caches. MemAvailable estimates how much more applications might allocate without swapping. Review sustained page movement and application latency before interpreting a low free count as pressure.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Compare available memory with raw free memory → Inspect selected kernel counters → Observe swap transfers during the test"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Compare available memory with</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">raw free memory</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="129" fill="#1b2333" font-size="15" font-weight="700">Inspect selected kernel counters</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Observe swap transfers during</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">the test</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Compare available memory with raw free memory</h3><pre><code>free -h</code></pre><p class="small">Example result</p><pre><code>free 300Mi, available 3.2Gi</code></pre><h3>2. Inspect selected kernel counters</h3><pre><code>grep -E &#x27;MemAvailable|Cached|SwapFree&#x27; /proc/meminfo</code></pre><p class="small">Example result</p><pre><code>MemAvailable: 3355443 kB</code></pre><h3>3. Observe swap transfers during the test</h3><pre><code>vmstat 1 5</code></pre><p class="small">Example result</p><pre><code>si=0 so=0</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>The si and so columns in vmstat show transfer rates for swap-in and swap-out. They differ from swpd, which describes allocated swap. For a process, inspect /proc/PID/smaps_rollup where available to compare proportional and resident memory.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>An alert fires whenever free memory falls below 500 MiB on an otherwise fast service.</strong></p><details><summary>Work through the diagnosis</summary><p>A file-heavy job can populate reclaimable cache. An available estimate above three GiB and no current swapping weaken the case for immediate pressure. Check local container limits too. Old swap usage can persist after pressure subsides, so measure movement over time.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Collect five samples. Compare the example with available 80 MiB, sustained swap-in and rising latency. Decide which one deserves investigation and identify a process-level measure.</p><details><summary>Check your work</summary><p>Investigate the second. Examine resident memory trends and per-service constraints. Shared pages can appear in several resident totals, so avoid summing RSS as exact physical usage.</p></details><p><a href="../labs/#week4">Week 4 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you distinguish cache growth from a memory leak?</h3><blockquote>I’d compare available memory and private process memory over similar workload cycles. Persistent private growth after demand falls warrants closer investigation.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Compare available memory with raw free memory. Which command fits?</p><button class="opt" data-right>free -h</button><button class="opt">grep -E &#x27;MemAvailable|Cached|SwapFree&#x27; /proc/meminfo</button><button class="opt">vmstat 1 5</button><div class="why" aria-live="polite">In the example, the result is “free 300Mi, available 3.2Gi”.</div></div>
+<div class="q"><p>2. Inspect selected kernel counters. Which command fits?</p><button class="opt">vmstat 1 5</button><button class="opt">free -h</button><button class="opt" data-right>grep -E &#x27;MemAvailable|Cached|SwapFree&#x27; /proc/meminfo</button><div class="why" aria-live="polite">In the example, the result is “MemAvailable: 3355443 kB”.</div></div>
+<div class="q"><p>3. Observe swap transfers during the test. Which command fits?</p><button class="opt">free -h</button><button class="opt">grep -E &#x27;MemAvailable|Cached|SwapFree&#x27; /proc/meminfo</button><button class="opt" data-right>vmstat 1 5</button><div class="why" aria-live="polite">In the example, the result is “si=0 so=0”.</div></div>
+<div class="q"><p>4. Which quantity estimates usable memory including reclaimable space?</p><button class="opt" data-right>MemAvailable</button><button class="opt">Total swap configured</button><button class="opt">MemFree alone</button><div class="why" aria-live="polite">The estimate considers reclaimable memory and kernel reserves.</div></div>
+<div class="q"><p>5. Which sample result goes with free -h?</p><button class="opt">si=0 so=0</button><button class="opt" data-right>free 300Mi, available 3.2Gi</button><button class="opt">MemAvailable: 3355443 kB</button><div class="why" aria-live="polite">Compare available memory with raw free memory.</div></div>
+<div class="q"><p>6. Which sample result goes with grep -E &#x27;MemAvailable|Cached|SwapFree&#x27; /proc/meminfo?</p><button class="opt">si=0 so=0</button><button class="opt">free 300Mi, available 3.2Gi</button><button class="opt" data-right>MemAvailable: 3355443 kB</button><div class="why" aria-live="polite">Inspect selected kernel counters.</div></div>
+<div class="q"><p>7. Which sample result goes with vmstat 1 5?</p><button class="opt">MemAvailable: 3355443 kB</button><button class="opt" data-right>si=0 so=0</button><button class="opt">free 300Mi, available 3.2Gi</button><div class="why" aria-live="polite">Observe swap transfers during the test.</div></div>
+<div class="q"><p>8. Review · Day 19. Why can load rise while CPUs are idle?</p><button class="opt" data-right>Blocked tasks can enter load</button><button class="opt">Idle time always equals load</button><button class="opt">Load counts only CPU seconds</button><div class="why" aria-live="polite">Linux includes certain uninterruptible waits.</div></div>
+<div class="q"><p>9. Review · Day 14. What does a mask of 022 normally do to a requested 666?</p><button class="opt">Produces 666</button><button class="opt" data-right>Produces 644</button><button class="opt">Produces 755</button><div class="why" aria-live="polite">It clears the group and other write bits.</div></div>
+<div class="q"><p>10. Review · Day 12. Which command examines current process membership?</p><button class="opt">getent passwd alex</button><button class="opt">id -G alex</button><button class="opt" data-right>id -G</button><div class="why" aria-live="polite">An explicit username asks about the account instead of the invoking process.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card lab">
+      <h2>Week 4 project · Investigate a growing process table</h2>
+      <p>A queue manager leaves completed children behind. Identify the responsible parent and choose a measure that can show whether a fix works.</p><pre><code>PID PPID STATE
+41 1 S
+50 41 Z
+51 41 Z
+52 41 S</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week04</code>.</p><ol class="steps"><li>Inspect the processes file with awk. Count zombies by parent, keeping the sleeping child separate.</li><li>Draw the tree. Explain why sending another termination signal to the completed workers cannot collect their exit information.</li><li>Design a follow-up observation after ten test jobs. Include successful jobs, remaining zombies and any growth in open descriptors.</li></ol><form data-answer="41"><label>Which parent PID needs investigation?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>Use awk &#x27;$3==&quot;Z&quot; {n[$2]++} END {for(p in n) print p,n[p]}&#x27; processes. The parent has two unreaped children. Verify that the count returns to baseline after the manager collects completed jobs.</p></details>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man5/proc_meminfo.5.html">proc_meminfo.5 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-19-load-average-and-cpu-saturation.html">← Day 19: Load average and CPU saturation</a>
+<a href="day-21-apt-dpkg-and-installed-packages.html">Day 21: APT, dpkg and installed packages →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

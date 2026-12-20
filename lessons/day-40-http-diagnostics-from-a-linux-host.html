@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 40: HTTP diagnostics from a Linux host · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-40-http-diagnostics-from-a-linux-host">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 8 · Day 40</p><h1>HTTP diagnostics from a Linux host</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Networking</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Separate transport from application behaviour. A successful TCP connection can still deliver an HTTP error. A successful HTTP status can carry the wrong data. Check the status, payload and latency appropriate to the user operation.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Read response headers and content → Print status without saving the body → Require a successful request for a known file"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Read response headers and</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">content</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Print status without saving the</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">body</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Require a successful request for</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">a known file</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Read response headers and content</h3><pre><code>curl -i http://127.0.0.1:8000/</code></pre><p class="small">Example result</p><pre><code>HTTP 200 and a directory listing</code></pre><h3>2. Print status without saving the body</h3><pre><code>curl -sS -o /dev/null -w &#x27;%{http_code}\n&#x27; http://127.0.0.1:8000/missing</code></pre><p class="small">Example result</p><pre><code>404</code></pre><h3>3. Require a successful request for a known file</h3><pre><code>curl -fsS http://127.0.0.1:8000/ready</code></pre><p class="small">Example result</p><pre><code>ok</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>The -sS combination suppresses the progress meter while retaining error messages. The -o option chooses where the body goes and -w prints transfer metadata. Capture the shell exit status immediately. A reported HTTP code of 000 is a client placeholder when no HTTP status was obtained.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>The monitoring command reports success for a missing page.</strong></p><details><summary>Work through the diagnosis</summary><p>curl can complete a transfer successfully despite an HTTP error. The fail option changes its behaviour for typical HTTP errors. An explicit content assertion also catches an unexpected page with status 200. Keep connection timeouts separate from server processing delays.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>In a new empty lab folder write printf &#x27;ok\n&#x27; &gt; ready. Start python3 -m http.server 8000 --bind 127.0.0.1 there. Run the checks in another terminal. Stop your own server with Ctrl+C and repeat.</p><details><summary>Check your work</summary><p>Expect a listing, 404 and ok while running. Once stopped, a refused connection has no HTTP response. If the port was already used, choose another free local port before the exercise.</p></details><p><a href="../labs/#week8">Week 8 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How do you choose a meaningful smoke test?</h3><blockquote>I’d check a small representative operation and assert the expected body, status and response time. A single successful transport connection covers too little.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Read response headers and content. Which command fits?</p><button class="opt">curl -sS -o /dev/null -w &#x27;%{http_code}\n&#x27; http://127.0.0.1:8000/missing</button><button class="opt">curl -fsS http://127.0.0.1:8000/ready</button><button class="opt" data-right>curl -i http://127.0.0.1:8000/</button><div class="why" aria-live="polite">In the example, the result is “HTTP 200 and a directory listing”.</div></div>
+<div class="q"><p>2. Print status without saving the body. Which command fits?</p><button class="opt">curl -i http://127.0.0.1:8000/</button><button class="opt" data-right>curl -sS -o /dev/null -w &#x27;%{http_code}\n&#x27; http://127.0.0.1:8000/missing</button><button class="opt">curl -fsS http://127.0.0.1:8000/ready</button><div class="why" aria-live="polite">In the example, the result is “404”.</div></div>
+<div class="q"><p>3. Require a successful request for a known file. Which command fits?</p><button class="opt">curl -i http://127.0.0.1:8000/</button><button class="opt">curl -sS -o /dev/null -w &#x27;%{http_code}\n&#x27; http://127.0.0.1:8000/missing</button><button class="opt" data-right>curl -fsS http://127.0.0.1:8000/ready</button><div class="why" aria-live="polite">In the example, the result is “ok”.</div></div>
+<div class="q"><p>4. Which proves the HTTP server answered a request?</p><button class="opt" data-right>A 404 status</button><button class="opt">Connection refused</button><button class="opt">Failure to resolve a hostname</button><div class="why" aria-live="polite">A missing resource still produces an application-level response.</div></div>
+<div class="q"><p>5. Which sample result goes with curl -i http://127.0.0.1:8000/?</p><button class="opt" data-right>HTTP 200 and a directory listing</button><button class="opt">404</button><button class="opt">ok</button><div class="why" aria-live="polite">Read response headers and content.</div></div>
+<div class="q"><p>6. Which sample result goes with curl -sS -o /dev/null -w &#x27;%{http_code}\n&#x27; http://127.0.0.1:8000/missing?</p><button class="opt">ok</button><button class="opt" data-right>404</button><button class="opt">HTTP 200 and a directory listing</button><div class="why" aria-live="polite">Print status without saving the body.</div></div>
+<div class="q"><p>7. Which sample result goes with curl -fsS http://127.0.0.1:8000/ready?</p><button class="opt">HTTP 200 and a directory listing</button><button class="opt">404</button><button class="opt" data-right>ok</button><div class="why" aria-live="polite">Require a successful request for a known file.</div></div>
+<div class="q"><p>8. Review · Day 32. Why can files vanish after a mount?</p><button class="opt">Mount always deletes old files</button><button class="opt" data-right>Another tree covers their path</button><button class="opt">Mount merges both directories</button><div class="why" aria-live="polite">Path lookup enters the attached filesystem.</div></div>
+<div class="q"><p>9. Review · Day 31. What does a larger virtual disk alone establish?</p><button class="opt" data-right>More capacity at the device layer</button><button class="opt">Automatic filesystem growth</button><button class="opt">A larger mounted directory everywhere</button><div class="why" aria-live="polite">Every intermediate layer has its own allocation.</div></div>
+<div class="q"><p>10. Review · Day 33. Which field directly supports inode exhaustion?</p><button class="opt" data-right>IFree equals zero</button><button class="opt">CPU idle equals zero</button><button class="opt">Load exceeds one</button><div class="why" aria-live="polite">A new file needs a metadata record as well as potential data space.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card lab">
+      <h2>Week 8 project · Trace a request from route to response</h2>
+      <p>A monitoring check must retrieve the exact text ok. Investigate the paper route and independently exercise a loopback server using the ready fixture.</p><pre><code>192.0.2.70/26
+198.51.100.0/24 via 192.0.2.2
+default via 192.0.2.1
+GET /ready → 200 ok</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week08</code>.</p><ol class="steps"><li>Use the supplied routes only for a paper exercise. Identify the most specific route for 198.51.100.20. Flag that both illustrated gateways fall outside the /26 and would need separate reachability.</li><li>Inside week08 run python3 -m http.server 8000 --bind 127.0.0.1. In a second terminal compare curl -i for /ready and /missing on http://127.0.0.1:8000.</li><li>Stop your own server with Ctrl+C and repeat. Distinguish an HTTP failure from failure to establish a connection. Design a body assertion.</li></ol><form data-answer="404"><label>Which HTTP status should the missing file produce while the server runs?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The /24 selects the .2 gateway on paper but it also needs a valid next-hop path. A missing resource produces an HTTP response, while connection refusal produces none. A successful check must compare the body with ok as well.</p></details>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://curl.se/docs/manpage.html">manpage · curl.se</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-39-tcp-listeners-sockets-and-local-reachability.html">← Day 39: TCP listeners, sockets and local reachability</a>
+<a href="day-41-bash-scripts-arguments-and-validation.html">Day 41: Bash scripts, arguments and validation →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

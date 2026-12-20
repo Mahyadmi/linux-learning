@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 60: Final project and Linux administration interviews · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-60-final-project-and-linux-administration-interviews">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 12 · Day 60</p><h1>Final project and Linux administration interviews</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Administration</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Run a recovery exercise for a daily reporting service. Separate the scheduler, process, data mount and user-visible result. A green service status cannot prove a report is current, complete or stored on the intended volume.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Check the most recent service execution → Identify the backing store of the output directory → Check publication time and byte count"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Check the most recent service</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">execution</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Identify the backing store of</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">the output directory</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Check publication time and byte</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">count</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Check the most recent service execution</h3><pre><code>systemctl show report.service -p Result -p ExecMainStatus</code></pre><p class="small">Example result</p><pre><code>Result=success ExecMainStatus=0</code></pre><h3>2. Identify the backing store of the output directory</h3><pre><code>findmnt -T /srv/reports</code></pre><p class="small">Example result</p><pre><code>/dev/vda2 mounted at /</code></pre><h3>3. Check publication time and byte count</h3><pre><code>stat -c &#x27;%y %s %n&#x27; /srv/reports/daily.csv</code></pre><p class="small">Example result</p><pre><code>09:05 0 /srv/reports/daily.csv</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>Define the publication contract before choosing an alert. A daily file needs a business date, expected schema, valid row count and an agreed delivery deadline. Monitor the last validated outcome separately from the last attempt. Retain the last known good file during any failed run.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>The expected volume is /dev/vdb1. A 09:05 report is empty after storage maintenance. The scheduled job claims success.</strong></p><details><summary>Work through the diagnosis</summary><p>The live root mount and empty file are separate clues. The job could have written to a fallback directory and a failed input stage could have been masked by a successful formatter. Preserve the file and logs, stop further publication through approved controls and compare the expected mount with the actual source. Reproduce the producer failure in isolation.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Use the Week 12 project below to produce a timeline, test both hypotheses and publish a validated candidate in a sandbox. Include a rollback decision, a user-level content check, a capacity check and a short incident update. Rehearse your answer aloud.</p><details><summary>Check your work</summary><p>Confirm the expected storage first and reconcile any files hidden below a mount. Require input success, valid row count and a fresh timestamp before atomic publication. Check a real consumer can read the expected rows. Record recovery time and follow up with a mount precondition and monitored report freshness.</p></details><p><a href="../labs/#week12">Week 12 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you describe the final incident to a hiring manager?</h3><blockquote>I’d walk through the difference between successful execution and valid output, demonstrate the failing case, then show the recovery checks and the protection against a repeat.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Check the most recent service execution. Which command fits?</p><button class="opt">stat -c &#x27;%y %s %n&#x27; /srv/reports/daily.csv</button><button class="opt">findmnt -T /srv/reports</button><button class="opt" data-right>systemctl show report.service -p Result -p ExecMainStatus</button><div class="why" aria-live="polite">In the example, the result is “Result=success ExecMainStatus=0”.</div></div>
+<div class="q"><p>2. Identify the backing store of the output directory. Which command fits?</p><button class="opt" data-right>findmnt -T /srv/reports</button><button class="opt">systemctl show report.service -p Result -p ExecMainStatus</button><button class="opt">stat -c &#x27;%y %s %n&#x27; /srv/reports/daily.csv</button><div class="why" aria-live="polite">In the example, the result is “/dev/vda2 mounted at /”.</div></div>
+<div class="q"><p>3. Check publication time and byte count. Which command fits?</p><button class="opt">systemctl show report.service -p Result -p ExecMainStatus</button><button class="opt" data-right>stat -c &#x27;%y %s %n&#x27; /srv/reports/daily.csv</button><button class="opt">findmnt -T /srv/reports</button><div class="why" aria-live="polite">In the example, the result is “09:05 0 /srv/reports/daily.csv”.</div></div>
+<div class="q"><p>4. Which evidence best confirms recovery?</p><button class="opt" data-right>Fresh validated rows on the intended volume readable by the consumer</button><button class="opt">A successful timer activation alone</button><button class="opt">A process exit of zero alone</button><div class="why" aria-live="polite">The acceptance test must include both the data and the storage contract.</div></div>
+<div class="q"><p>5. Which sample result goes with systemctl show report.service -p Result -p ExecMainStatus?</p><button class="opt">09:05 0 /srv/reports/daily.csv</button><button class="opt" data-right>Result=success ExecMainStatus=0</button><button class="opt">/dev/vda2 mounted at /</button><div class="why" aria-live="polite">Check the most recent service execution.</div></div>
+<div class="q"><p>6. Which sample result goes with findmnt -T /srv/reports?</p><button class="opt">09:05 0 /srv/reports/daily.csv</button><button class="opt" data-right>/dev/vda2 mounted at /</button><button class="opt">Result=success ExecMainStatus=0</button><div class="why" aria-live="polite">Identify the backing store of the output directory.</div></div>
+<div class="q"><p>7. Which sample result goes with stat -c &#x27;%y %s %n&#x27; /srv/reports/daily.csv?</p><button class="opt">/dev/vda2 mounted at /</button><button class="opt" data-right>09:05 0 /srv/reports/daily.csv</button><button class="opt">Result=success ExecMainStatus=0</button><div class="why" aria-live="polite">Check publication time and byte count.</div></div>
+<div class="q"><p>8. Review · Day 52. What can the manifest miss?</p><button class="opt">A changed listed file with a mismatched digest</button><button class="opt">A missing listed path</button><button class="opt" data-right>A required file never listed</button><div class="why" aria-live="polite">Verification has no reference value for omitted paths.</div></div>
+<div class="q"><p>9. Review · Day 56. What does the sample sudo response establish?</p><button class="opt" data-right>Authentication was needed for that query</button><button class="opt">The account has no grants</button><button class="opt">The account has every permission</button><div class="why" aria-live="polite">The non-interactive query could not complete.</div></div>
+<div class="q"><p>10. Review · Day 54. Which timestamp ends the service recovery clock here?</p><button class="opt" data-right>10:27</button><button class="opt">10:05</button><button class="opt">09:42</button><div class="why" aria-live="polite">The agreed service became usable at 10:27.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card lab">
+      <h2>Week 12 project · Recover a failed reporting service</h2>
+      <p>A training service claims success after writing an empty report to fallback storage. The lab uses two directories to model storage selection. It does not perform a real mount or require root.</p><pre><code>Expected destination: expected/daily.csv
+09:00 required volume unavailable
+09:04 missing input
+09:05 formatter exited 0
+09:05 empty fallback publication</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week12</code>.</p><ol class="steps"><li>Read events and compare both daily.csv files. Record the prior valid row. Identify why a successful final stage can hide the missing input. Copy the original expected/daily.csv to a separate practice reference.</li><li>Run bash &quot;$LABS/publish.sh&quot; missing expected and bash &quot;$LABS/publish.sh&quot; incoming.csv fallback from week12. Both should fail. Use cmp to prove the previous report is unchanged. Inspect the script’s validation and cleanup.</li><li>Run bash &quot;$LABS/publish.sh&quot; incoming.csv expected. Compare the published rows with incoming.csv, verify the fallback file stayed empty and draft a recovery notice. For a real system add an actual mount identity check and a consumer read test.</li></ol><form data-answer="27"><label>What is the sum of the two validated counts, 12 and 15?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The two business dates must be present once and in order. The script rejects a wrong directory and malformed input before replacing the file. Its name check models a destination rule only. A live implementation also needs mount verification, concurrency control, durable storage, the correct reader permissions and monitored freshness.</p></details>
+    </section>
+
+    <section class="card">
+      <h2>Course wrap-up</h2>
+      <p>Keep your incident timeline, command transcript, restored file comparison and final runbook together. Repeat the recovery from a fresh practice root and time how long it takes to demonstrate a working consumer read.</p>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/systemd-analyze.1.html">systemd-analyze.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-59-namespaces-cgroups-and-container-limits.html">← Day 59: Namespaces, cgroups and container limits</a>
+<a href="../">All lessons →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 51: Creating and inspecting tar backups · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-51-creating-and-inspecting-tar-backups">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 11 · Day 51</p><h1>Creating and inspecting tar backups</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Recovery</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>An archive groups files and metadata into one stream. Compression changes storage size. Recovery depends on what was captured, whether the source was consistent and whether the archived paths can be restored in the intended location.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Archive the contents relative to source → List archive members before extraction → Extract your own archive into an empty folder"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Archive the contents relative to</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">source</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">List archive members before</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">extraction</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Extract your own archive into an</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">empty folder</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Archive the contents relative to source</h3><pre><code>tar -czf snapshot.tar.gz -C source .</code></pre><p class="small">Example result</p><pre><code>snapshot.tar.gz created</code></pre><h3>2. List archive members before extraction</h3><pre><code>tar -tzf snapshot.tar.gz</code></pre><p class="small">Example result</p><pre><code>./ and ./report</code></pre><h3>3. Extract your own archive into an empty folder</h3><pre><code>tar -xzf snapshot.tar.gz -C restore</code></pre><p class="small">Example result</p><pre><code>restore/report created</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>In the combined tar options, c creates, t lists, x extracts, z selects gzip and f takes the archive filename. Use a clean destination. Restoring over live files complicates rollback and can leave stale files from the previous version mixed with recovered data.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>An operator backs up a database directory while a transaction is in progress.</strong></p><details><summary>Work through the diagnosis</summary><p>An archive visits files over time. Individually readable files can represent different points in a transaction. Use the database’s supported backup or consistent snapshot workflow. For ordinary files, decide which permissions, ACLs and extended attributes must survive and test the restore as the intended user.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Run mkdir source restore. Write printf &#x27;version one\n&#x27; &gt; source/report. Archive and list it. Change the source to version two before extracting your own archive into restore. Compare the results.</p><details><summary>Check your work</summary><p>The restored report contains version one. The live source remains version two. The archive sits outside source so it cannot include its own output. Test hidden files by adding source/.settings before a second snapshot.</p></details><p><a href="../labs/#week11">Week 11 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How do you know an archive is recoverable?</h3><blockquote>I’d restore into an isolated tree, compare required metadata and files, then run a representative read as the intended consumer.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Archive the contents relative to source. Which command fits?</p><button class="opt" data-right>tar -czf snapshot.tar.gz -C source .</button><button class="opt">tar -xzf snapshot.tar.gz -C restore</button><button class="opt">tar -tzf snapshot.tar.gz</button><div class="why" aria-live="polite">In the example, the result is “snapshot.tar.gz created”.</div></div>
+<div class="q"><p>2. List archive members before extraction. Which command fits?</p><button class="opt">tar -czf snapshot.tar.gz -C source .</button><button class="opt" data-right>tar -tzf snapshot.tar.gz</button><button class="opt">tar -xzf snapshot.tar.gz -C restore</button><div class="why" aria-live="polite">In the example, the result is “./ and ./report”.</div></div>
+<div class="q"><p>3. Extract your own archive into an empty folder. Which command fits?</p><button class="opt" data-right>tar -xzf snapshot.tar.gz -C restore</button><button class="opt">tar -tzf snapshot.tar.gz</button><button class="opt">tar -czf snapshot.tar.gz -C source .</button><div class="why" aria-live="polite">In the example, the result is “restore/report created”.</div></div>
+<div class="q"><p>4. What does -C source change here?</p><button class="opt">Compression algorithm</button><button class="opt" data-right>Directory used for the following file arguments</button><button class="opt">Archive encryption</button><div class="why" aria-live="polite">The relative dot is interpreted from the chosen directory.</div></div>
+<div class="q"><p>5. Which sample result goes with tar -czf snapshot.tar.gz -C source .?</p><button class="opt">restore/report created</button><button class="opt" data-right>snapshot.tar.gz created</button><button class="opt">./ and ./report</button><div class="why" aria-live="polite">Archive the contents relative to source.</div></div>
+<div class="q"><p>6. Which sample result goes with tar -tzf snapshot.tar.gz?</p><button class="opt" data-right>./ and ./report</button><button class="opt">restore/report created</button><button class="opt">snapshot.tar.gz created</button><div class="why" aria-live="polite">List archive members before extraction.</div></div>
+<div class="q"><p>7. Which sample result goes with tar -xzf snapshot.tar.gz -C restore?</p><button class="opt">snapshot.tar.gz created</button><button class="opt" data-right>restore/report created</button><button class="opt">./ and ./report</button><div class="why" aria-live="polite">Extract your own archive into an empty folder.</div></div>
+<div class="q"><p>8. Review · Day 48. Which pair can measure elapsed time directly?</p><button class="opt" data-right>Monotonic readings from one boot</button><button class="opt">Local timestamps without zones on different hosts</button><button class="opt">Uptime counters across reboots</button><div class="why" aria-live="polite">The readings share an origin and avoid wall-clock corrections.</div></div>
+<div class="q"><p>9. Review · Day 45. Which field is first in a standard user cron entry?</p><button class="opt">Hour</button><button class="opt" data-right>Minute</button><button class="opt">Day of week</button><div class="why" aria-live="polite">The five fields begin with minute and hour.</div></div>
+<div class="q"><p>10. Review · Day 44. Does a remaining lock filename prove a running job?</p><button class="opt">Yes, always</button><button class="opt">Only if it is empty</button><button class="opt" data-right>No, inspect the active lock</button><div class="why" aria-live="polite">The lifetime of a lock follows its open handle.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/tar.1.html">tar.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-50-pressure-stall-information-and-bottlenecks.html">← Day 50: Pressure stall information and bottlenecks</a>
+<a href="day-52-backup-manifests-and-integrity-checks.html">Day 52: Backup manifests and integrity checks →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

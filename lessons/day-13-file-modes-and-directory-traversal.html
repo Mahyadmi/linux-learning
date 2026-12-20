@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 13: File modes and directory traversal · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-13-file-modes-and-directory-traversal">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 3 · Day 13</p><h1>File modes and directory traversal</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Permissions</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Read, write and execute mean different things for directories. Read lists names. Execute permits searching through a known path. Write together with search normally permits creating and removing names. Every parent directory must be searchable.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Inspect symbolic and octal directory modes → Walk ownership and modes along a path → Grant group search on the practice directory"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Inspect symbolic and octal</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">directory modes</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Walk ownership and modes along a</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">path</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Grant group search on the</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">practice directory</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Inspect symbolic and octal directory modes</h3><pre><code>stat -c &#x27;%A %a %n&#x27; team</code></pre><p class="small">Example result</p><pre><code>drwxr----- 740 team</code></pre><h3>2. Walk ownership and modes along a path</h3><pre><code>namei -l team/report</code></pre><p class="small">Example result</p><pre><code>team lacks group x</code></pre><h3>3. Grant group search on the practice directory</h3><pre><code>chmod g+x team</code></pre><p class="small">Example result</p><pre><code>Mode becomes 750</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>For ordinary access the owner class is checked first, then the matching group class, then others. An owner lacking read permission does not normally get a second try through other. Sticky directories add restrictions to removal, even where directory write and search are present.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>The group can list filenames but opening a readable report returns permission denied.</strong></p><details><summary>Work through the diagnosis</summary><p>In mode 740 the owner has seven, the group four and others zero. Group read on the directory exposes names but lacks the one bit for traversal. Adding search to the group is narrower than granting write or opening the path to everyone. Also check parent directories and ACLs.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Create team and team/report privately. Set chmod 740 team and chmod 640 team/report. Apply the example change. Compute access for a non-owner group member assuming searchable ancestors and no ACL.</p><details><summary>Check your work</summary><p>The member gains search and can read the file. They cannot overwrite it or remove its directory entry. Testing as the owner alone cannot demonstrate the group result.</p></details><p><a href="../labs/#week3">Week 3 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>Can a read-only file be removed?</h3><blockquote>Yes, deletion generally changes the parent directory. I’d inspect directory write and search permissions, sticky-bit restrictions and any additional controls.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Inspect symbolic and octal directory modes. Which command fits?</p><button class="opt" data-right>stat -c &#x27;%A %a %n&#x27; team</button><button class="opt">chmod g+x team</button><button class="opt">namei -l team/report</button><div class="why" aria-live="polite">In the example, the result is “drwxr----- 740 team”.</div></div>
+<div class="q"><p>2. Walk ownership and modes along a path. Which command fits?</p><button class="opt">chmod g+x team</button><button class="opt">stat -c &#x27;%A %a %n&#x27; team</button><button class="opt" data-right>namei -l team/report</button><div class="why" aria-live="polite">In the example, the result is “team lacks group x”.</div></div>
+<div class="q"><p>3. Grant group search on the practice directory. Which command fits?</p><button class="opt">stat -c &#x27;%A %a %n&#x27; team</button><button class="opt">namei -l team/report</button><button class="opt" data-right>chmod g+x team</button><div class="why" aria-live="polite">In the example, the result is “Mode becomes 750”.</div></div>
+<div class="q"><p>4. Which group digit allows listing and traversal without edits?</p><button class="opt">6</button><button class="opt" data-right>5</button><button class="opt">4</button><div class="why" aria-live="polite">Read contributes four and search contributes one.</div></div>
+<div class="q"><p>5. Which sample result goes with stat -c &#x27;%A %a %n&#x27; team?</p><button class="opt" data-right>drwxr----- 740 team</button><button class="opt">team lacks group x</button><button class="opt">Mode becomes 750</button><div class="why" aria-live="polite">Inspect symbolic and octal directory modes.</div></div>
+<div class="q"><p>6. Which sample result goes with namei -l team/report?</p><button class="opt" data-right>team lacks group x</button><button class="opt">Mode becomes 750</button><button class="opt">drwxr----- 740 team</button><div class="why" aria-live="polite">Walk ownership and modes along a path.</div></div>
+<div class="q"><p>7. Which sample result goes with chmod g+x team?</p><button class="opt" data-right>Mode becomes 750</button><button class="opt">team lacks group x</button><button class="opt">drwxr----- 740 team</button><div class="why" aria-live="polite">Grant group search on the practice directory.</div></div>
+<div class="q"><p>8. Review · Day 4. Which ordering combines both streams?</p><button class="opt" data-right>&gt;log 2&gt;&amp;1</button><button class="opt">&gt;log 2&gt;errors</button><button class="opt">2&gt;&amp;1 &gt;log</button><div class="why" aria-live="polite">Redirect normal output before duplicating its destination.</div></div>
+<div class="q"><p>9. Review · Day 8. Which records does uniq combine?</p><button class="opt">All records anywhere in a file</button><button class="opt">All records with equal length</button><button class="opt" data-right>Adjacent equal records</button><div class="why" aria-live="polite">Order determines whether duplicates meet.</div></div>
+<div class="q"><p>10. Review · Day 12. Which command examines current process membership?</p><button class="opt" data-right>id -G</button><button class="opt">id -G alex</button><button class="opt">getent passwd alex</button><div class="why" aria-live="polite">An explicit username asks about the account instead of the invoking process.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/chmod.1.html">chmod.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-12-process-credentials-and-group-changes.html">← Day 12: Process credentials and group changes</a>
+<a href="day-14-default-permissions-umask-and-shared-folders.html">Day 14: Default permissions, umask and shared folders →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

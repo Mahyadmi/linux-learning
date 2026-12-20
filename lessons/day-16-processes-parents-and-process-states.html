@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 16: Processes, parents and process states · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-16-processes-parents-and-process-states">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 4 · Day 16</p><h1>Processes, parents and process states</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Processes</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A process has a PID, a parent and one or more threads. A snapshot can show runnable work, interruptible sleep, uninterruptible waits or a zombie awaiting collection. Interpret the first status character before any modifiers.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="List processes with parents and states → Inspect the example parent’s lifetime → Inspect individual threads"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">List processes with parents and</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">states</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Inspect the example parent’s</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">lifetime</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="214" fill="#1b2333" font-size="15" font-weight="700">Inspect individual threads</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. List processes with parents and states</h3><pre><code>ps -eo pid,ppid,stat,comm</code></pre><p class="small">Example result</p><pre><code>420 100 Z worker</code></pre><h3>2. Inspect the example parent’s lifetime</h3><pre><code>ps -p 100 -o pid,etime,comm</code></pre><p class="small">Example result</p><pre><code>100 02:14:00 manager</code></pre><h3>3. Inspect individual threads</h3><pre><code>ps -L -p 100 -o tid,stat,comm</code></pre><p class="small">Example result</p><pre><code>100 Sl manager</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>The STAT column can include modifiers. A lower-case l indicates multiple threads, while a plus sign indicates the foreground process group. An S with either modifier remains interruptible sleep. Use repeated samples to see whether it wakes to perform useful work.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A process marked Z remains in the table even though it has finished.</strong></p><details><summary>Work through the diagnosis</summary><p>A zombie has already exited. Its parent has yet to collect its exit information with a wait operation. It consumes a process table slot but does not execute work. Investigate why the supervising programme stopped reaping children. Sending signals to an exited worker cannot make its parent collect it.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Substitute your shell PID using $$ and inspect its parent. Draw a process tree for parent 100 with one S child and three Z children. Identify the component that needs investigation.</p><details><summary>Check your work</summary><p>Investigate the parent’s child handling and count zombies over time. A brief Z can be normal. Persistent growth can exhaust the available process slots.</p></details><p><a href="../labs/#week4">Week 4 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>What distinguishes a sleeping process from a zombie?</h3><blockquote>A sleeping process can wake and continue. A zombie has exited and only leaves accounting information for its parent to collect.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. List processes with parents and states. Which command fits?</p><button class="opt">ps -p 100 -o pid,etime,comm</button><button class="opt" data-right>ps -eo pid,ppid,stat,comm</button><button class="opt">ps -L -p 100 -o tid,stat,comm</button><div class="why" aria-live="polite">In the example, the result is “420 100 Z worker”.</div></div>
+<div class="q"><p>2. Inspect the example parent’s lifetime. Which command fits?</p><button class="opt">ps -eo pid,ppid,stat,comm</button><button class="opt" data-right>ps -p 100 -o pid,etime,comm</button><button class="opt">ps -L -p 100 -o tid,stat,comm</button><div class="why" aria-live="polite">In the example, the result is “100 02:14:00 manager”.</div></div>
+<div class="q"><p>3. Inspect individual threads. Which command fits?</p><button class="opt" data-right>ps -L -p 100 -o tid,stat,comm</button><button class="opt">ps -p 100 -o pid,etime,comm</button><button class="opt">ps -eo pid,ppid,stat,comm</button><div class="why" aria-live="polite">In the example, the result is “100 Sl manager”.</div></div>
+<div class="q"><p>4. Which state indicates an exited child awaiting collection?</p><button class="opt">R</button><button class="opt">S</button><button class="opt" data-right>Z</button><div class="why" aria-live="polite">The kernel retains exit details until a parent collects them.</div></div>
+<div class="q"><p>5. Which sample result goes with ps -eo pid,ppid,stat,comm?</p><button class="opt" data-right>420 100 Z worker</button><button class="opt">100 Sl manager</button><button class="opt">100 02:14:00 manager</button><div class="why" aria-live="polite">List processes with parents and states.</div></div>
+<div class="q"><p>6. Which sample result goes with ps -p 100 -o pid,etime,comm?</p><button class="opt">420 100 Z worker</button><button class="opt" data-right>100 02:14:00 manager</button><button class="opt">100 Sl manager</button><div class="why" aria-live="polite">Inspect the example parent’s lifetime.</div></div>
+<div class="q"><p>7. Which sample result goes with ps -L -p 100 -o tid,stat,comm?</p><button class="opt">100 02:14:00 manager</button><button class="opt" data-right>100 Sl manager</button><button class="opt">420 100 Z worker</button><div class="why" aria-live="polite">Inspect individual threads.</div></div>
+<div class="q"><p>8. Review · Day 15. Whose access does the mask limit here?</p><button class="opt" data-right>Named user alex</button><button class="opt">The other entry</button><button class="opt">The file owner entry</button><div class="why" aria-live="polite">Named users belong to the masked permission class.</div></div>
+<div class="q"><p>9. Review · Day 11. Which value is stored as a file’s owner?</p><button class="opt">Full display name</button><button class="opt" data-right>Numeric UID</button><button class="opt">Login shell</button><div class="why" aria-live="polite">Changing the displayed account name alone does not rewrite inode ownership.</div></div>
+<div class="q"><p>10. Review · Day 7. What does grep -c count?</p><button class="opt">Every individual match</button><button class="opt" data-right>Matching lines</button><button class="opt">Bytes in matching files</button><div class="why" aria-live="polite">A line containing the same token twice still counts once.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/ps.1.html">ps.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-15-access-control-lists-and-effective-rights.html">← Day 15: Access control lists and effective rights</a>
+<a href="day-17-signals-graceful-shutdown-and-exit-status.html">Day 17: Signals, graceful shutdown and exit status →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

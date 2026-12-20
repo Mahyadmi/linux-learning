@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 47: Log rotation and retention · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-47-log-rotation-and-retention">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 10 · Day 47</p><h1>Log rotation and retention</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Monitoring</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Rotation limits growth by moving older records into a retention cycle. A writer may keep the old inode open after a rename. A reliable design tells the application to reopen its log and verifies where the next event lands.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Preview decisions without rotating files → Compare active and rotated inode numbers → Compare sizes before and after a test event"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Preview decisions without</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">rotating files</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Compare active and rotated inode</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">numbers</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Compare sizes before and after a</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">test event</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Preview decisions without rotating files</h3><pre><code>logrotate -d ./practice.conf</code></pre><p class="small">Example result</p><pre><code>Log does not need rotating</code></pre><h3>2. Compare active and rotated inode numbers</h3><pre><code>ls -li ./app.log*</code></pre><p class="small">Example result</p><pre><code>100 app.log.1 and 101 app.log</code></pre><h3>3. Compare sizes before and after a test event</h3><pre><code>stat -c &#x27;%s %n&#x27; ./app.log*</code></pre><p class="small">Example result</p><pre><code>app.log.1 still growing</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>Debug mode reads the policy and reports decisions without changing the log or state file. Check the owner of newly created files and the programme’s documented reopening mechanism. Avoid assuming that every daemon treats the same signal as a request to reopen logs.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A new log stays empty while yesterday’s file grows.</strong></p><details><summary>Work through the diagnosis</summary><p>An open writer follows its file descriptor even after rename. Use a documented reopen action for the actual daemon and confirm the new file’s owner and mode. Copy-and-truncate has a window where lines can be lost. Rotation frequency and retained count together determine the approximate history.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Use a fresh Bash and run exec 3&gt;app.log, then mv app.log app.log.1 and touch app.log. Write printf &#x27;event\n&#x27; &gt;&amp;3 and inspect both files. Close with exec 3&gt;&amp;-. Draft a local rotation file with an absolute log path and daily and rotate 7 inside braces on separate lines.</p><details><summary>Check your work</summary><p>The event lands in app.log.1. A reopened descriptor pointed at app.log writes to the new file. Seven daily rotations approximate one week when rotation actually occurs each day.</p></details><p><a href="../labs/#week10">Week 10 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you test log rotation?</h3><blockquote>I’d emit a unique message before and after a controlled rotation and confirm which inode receives each message. I’d check retained ownership and file modes too.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Preview decisions without rotating files. Which command fits?</p><button class="opt" data-right>logrotate -d ./practice.conf</button><button class="opt">ls -li ./app.log*</button><button class="opt">stat -c &#x27;%s %n&#x27; ./app.log*</button><div class="why" aria-live="polite">In the example, the result is “Log does not need rotating”.</div></div>
+<div class="q"><p>2. Compare active and rotated inode numbers. Which command fits?</p><button class="opt">stat -c &#x27;%s %n&#x27; ./app.log*</button><button class="opt">logrotate -d ./practice.conf</button><button class="opt" data-right>ls -li ./app.log*</button><div class="why" aria-live="polite">In the example, the result is “100 app.log.1 and 101 app.log”.</div></div>
+<div class="q"><p>3. Compare sizes before and after a test event. Which command fits?</p><button class="opt" data-right>stat -c &#x27;%s %n&#x27; ./app.log*</button><button class="opt">ls -li ./app.log*</button><button class="opt">logrotate -d ./practice.conf</button><div class="why" aria-live="polite">In the example, the result is “app.log.1 still growing”.</div></div>
+<div class="q"><p>4. What best proves the writer reopened its log?</p><button class="opt">A new filename exists</button><button class="opt" data-right>A new event appears in the new file</button><button class="opt">The old file has a date suffix</button><div class="why" aria-live="polite">A fresh event tests the live write path.</div></div>
+<div class="q"><p>5. Which sample result goes with logrotate -d ./practice.conf?</p><button class="opt" data-right>Log does not need rotating</button><button class="opt">app.log.1 still growing</button><button class="opt">100 app.log.1 and 101 app.log</button><div class="why" aria-live="polite">Preview decisions without rotating files.</div></div>
+<div class="q"><p>6. Which sample result goes with ls -li ./app.log*?</p><button class="opt">app.log.1 still growing</button><button class="opt">Log does not need rotating</button><button class="opt" data-right>100 app.log.1 and 101 app.log</button><div class="why" aria-live="polite">Compare active and rotated inode numbers.</div></div>
+<div class="q"><p>7. Which sample result goes with stat -c &#x27;%s %n&#x27; ./app.log*?</p><button class="opt" data-right>app.log.1 still growing</button><button class="opt">100 app.log.1 and 101 app.log</button><button class="opt">Log does not need rotating</button><div class="why" aria-live="polite">Compare sizes before and after a test event.</div></div>
+<div class="q"><p>8. Review · Day 40. Which proves the HTTP server answered a request?</p><button class="opt">Failure to resolve a hostname</button><button class="opt" data-right>A 404 status</button><button class="opt">Connection refused</button><div class="why" aria-live="polite">A missing resource still produces an application-level response.</div></div>
+<div class="q"><p>9. Review · Day 44. Does a remaining lock filename prove a running job?</p><button class="opt">Yes, always</button><button class="opt">Only if it is empty</button><button class="opt" data-right>No, inspect the active lock</button><div class="why" aria-live="polite">The lifetime of a lock follows its open handle.</div></div>
+<div class="q"><p>10. Review · Day 41. Which expansion passes the original arguments separately?</p><button class="opt">&quot;$#&quot;</button><button class="opt">&quot;$*&quot;</button><button class="opt" data-right>&quot;$@&quot;</button><div class="why" aria-live="polite">Each quoted positional argument retains its own boundary.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man8/logrotate.8.html">logrotate.8 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-46-structured-logs-and-request-correlation.html">← Day 46: Structured logs and request correlation</a>
+<a href="day-48-time-synchronisation-and-incident-timelines.html">Day 48: Time synchronisation and incident timelines →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

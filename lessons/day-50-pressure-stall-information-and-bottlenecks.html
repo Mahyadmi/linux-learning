@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 50: Pressure stall information and bottlenecks · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-50-pressure-stall-information-and-bottlenecks">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 10 · Day 50</p><h1>Pressure stall information and bottlenecks</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Monitoring</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Linux PSI measures time tasks lose waiting for CPU, memory or I/O. The some line tracks periods when at least one task stalls. For memory and I/O, full measures periods when all non-idle tasks stall together. Check availability on the target kernel.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Read system CPU contention → Inspect memory-related stall time → Inspect I/O pressure windows"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="44" fill="#1b2333" font-size="15" font-weight="700">Read system CPU contention</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Inspect memory-related stall</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">time</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="214" fill="#1b2333" font-size="15" font-weight="700">Inspect I/O pressure windows</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Read system CPU contention</h3><pre><code>cat /proc/pressure/cpu</code></pre><p class="small">Example result</p><pre><code>some avg10=1.20 avg60=0.70 avg300=0.30</code></pre><h3>2. Inspect memory-related stall time</h3><pre><code>cat /proc/pressure/memory</code></pre><p class="small">Example result</p><pre><code>some avg10=0.10 full avg10=0.00</code></pre><h3>3. Inspect I/O pressure windows</h3><pre><code>cat /proc/pressure/io</code></pre><p class="small">Example result</p><pre><code>some avg10=25.00 full avg10=8.00</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>The sum of CPU and I/O pressure values can be misleading because stall windows may overlap. A cgroup can expose its own pressure files, which helps distinguish a system-wide backup effect from an application constrained by its own resource allocation.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>Latency jumps during backup even though CPU use stays moderate.</strong></p><details><summary>Work through the diagnosis</summary><p>A high recent I/O stall percentage gives a reason to inspect storage. The averages cover approximately 10, 60 and 300 seconds and totals are in microseconds. Pressure does not identify the responsible process. Compare backup timing, device latency and service metrics before moving the job.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Take two example I/O some totals of 12000000 and 14500000 microseconds ten seconds apart. Estimate the interval stall share. Compare it with the example short average and explain why they can differ.</p><details><summary>Check your work</summary><p>The difference is 2.5 seconds in ten, or 25 percent. A moving average includes history while a two-sample delta describes the chosen interval. They need not be equal.</p></details><p><a href="../labs/#week10">Week 10 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you investigate pressure in one container?</h3><blockquote>I’d compare the group’s pressure windows and resource limits with system-wide measurements during the same incident window.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Read system CPU contention. Which command fits?</p><button class="opt">cat /proc/pressure/io</button><button class="opt">cat /proc/pressure/memory</button><button class="opt" data-right>cat /proc/pressure/cpu</button><div class="why" aria-live="polite">In the example, the result is “some avg10=1.20 avg60=0.70 avg300=0.30”.</div></div>
+<div class="q"><p>2. Inspect memory-related stall time. Which command fits?</p><button class="opt">cat /proc/pressure/io</button><button class="opt" data-right>cat /proc/pressure/memory</button><button class="opt">cat /proc/pressure/cpu</button><div class="why" aria-live="polite">In the example, the result is “some avg10=0.10 full avg10=0.00”.</div></div>
+<div class="q"><p>3. Inspect I/O pressure windows. Which command fits?</p><button class="opt">cat /proc/pressure/memory</button><button class="opt">cat /proc/pressure/cpu</button><button class="opt" data-right>cat /proc/pressure/io</button><div class="why" aria-live="polite">In the example, the result is “some avg10=25.00 full avg10=8.00”.</div></div>
+<div class="q"><p>4. Which resource shows the greatest recent stall in the example?</p><button class="opt">Memory</button><button class="opt">CPU</button><button class="opt" data-right>I/O</button><div class="why" aria-live="polite">The largest some avg10 value belongs to I/O.</div></div>
+<div class="q"><p>5. Which sample result goes with cat /proc/pressure/cpu?</p><button class="opt" data-right>some avg10=1.20 avg60=0.70 avg300=0.30</button><button class="opt">some avg10=25.00 full avg10=8.00</button><button class="opt">some avg10=0.10 full avg10=0.00</button><div class="why" aria-live="polite">Read system CPU contention.</div></div>
+<div class="q"><p>6. Which sample result goes with cat /proc/pressure/memory?</p><button class="opt" data-right>some avg10=0.10 full avg10=0.00</button><button class="opt">some avg10=1.20 avg60=0.70 avg300=0.30</button><button class="opt">some avg10=25.00 full avg10=8.00</button><div class="why" aria-live="polite">Inspect memory-related stall time.</div></div>
+<div class="q"><p>7. Which sample result goes with cat /proc/pressure/io?</p><button class="opt">some avg10=0.10 full avg10=0.00</button><button class="opt" data-right>some avg10=25.00 full avg10=8.00</button><button class="opt">some avg10=1.20 avg60=0.70 avg300=0.30</button><div class="why" aria-live="polite">Inspect I/O pressure windows.</div></div>
+<div class="q"><p>8. Review · Day 46. Which field links start and finish for one operation?</p><button class="opt">Only the machine name</button><button class="opt">Only the service tag</button><button class="opt" data-right>Request ID</button><div class="why" aria-live="polite">Concurrent operations can share the same host and service.</div></div>
+<div class="q"><p>9. Review · Day 47. What best proves the writer reopened its log?</p><button class="opt" data-right>A new event appears in the new file</button><button class="opt">The old file has a date suffix</button><button class="opt">A new filename exists</button><div class="why" aria-live="polite">A fresh event tests the live write path.</div></div>
+<div class="q"><p>10. Review · Day 42. Which channel should carry the returned filename?</p><button class="opt">The function name</button><button class="opt">The numeric exit status</button><button class="opt" data-right>Standard output</button><div class="why" aria-live="polite">The caller can capture data and check success separately.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card lab">
+      <h2>Week 10 project · Measure an I/O incident</h2>
+      <p>A service slows down during backup. Quantify read throughput, mean latency and stall share from two samples before proposing a cause.</p><pre><code>seconds reads sectors milliseconds stall_us
+0 1000 8000 2000 12000000
+10 1200 11200 3000 14500000</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week10</code>.</p><ol class="steps"><li>Subtract each initial value from its final value. Convert the sectors to KiB using 512-byte units and divide by the time interval.</li><li>Divide accumulated read milliseconds by completed reads. Convert the pressure delta from microseconds into a fraction of the ten-second interval.</li><li>Explain what comparison with a quiet window would strengthen the backup hypothesis. List two reasons these figures alone cannot establish the cause.</li></ol><form data-answer="25"><label>What percentage of this interval had some I/O stall? Enter a number.<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>There were 20 reads per second at 160 KiB per second and 5 ms per read. Stalled time increased by 2.5 seconds. Compare the same service workload with and without the backup. Concurrent processes and shared storage can confound the result.</p></details>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://docs.kernel.org/accounting/psi.html">psi · docs.kernel.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-49-disk-i-o-counters-and-latency.html">← Day 49: Disk I/O counters and latency</a>
+<a href="day-51-creating-and-inspecting-tar-backups.html">Day 51: Creating and inspecting tar backups →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

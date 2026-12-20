@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 35: Persistent mounts and fstab validation · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-35-persistent-mounts-and-fstab-validation">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 7 · Day 35</p><h1>Persistent mounts and fstab validation</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Storage</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Each fstab entry specifies a source, mount point, type, options, dump setting and filesystem check order. A filesystem UUID can stay stable when device discovery order changes. Verify both declared intent and the active mount table.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Compare visible UUIDs with configuration → Inspect configured filesystem entries → Check the mount table for detectable problems"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Compare visible UUIDs with</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">configuration</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Inspect configured filesystem</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">entries</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="205" fill="#1b2333" font-size="15" font-weight="700">Check the mount table for</text><text x="62" y="223" fill="#1b2333" font-size="15" font-weight="700">detectable problems</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Compare visible UUIDs with configuration</h3><pre><code>lsblk -f</code></pre><p class="small">Example result</p><pre><code>vdb1 ext4 UUID 1234-abcd</code></pre><h3>2. Inspect configured filesystem entries</h3><pre><code>findmnt --fstab</code></pre><p class="small">Example result</p><pre><code>UUID=1234-abcd /srv/reports ext4 defaults 0 2</code></pre><h3>3. Check the mount table for detectable problems</h3><pre><code>findmnt --verify --verbose</code></pre><p class="small">Example result</p><pre><code>Example reports no parse errors</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>The fifth fstab field is historically used by dump. For traditional filesystem checks the sixth often uses 1 for root, 2 for other checked filesystems and 0 to skip. Check the filesystem-specific rules. A systemd generator also interprets mount options at boot.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>An optional data disk is slow to appear and a report job writes to root instead.</strong></p><details><summary>Work through the diagnosis</summary><p>An optional mount can let boot continue when storage is absent. The application still needs a dependency or precondition for its required filesystem. A syntax check cannot establish future device availability. Check that the real source matches the intended UUID before processing reports.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>Copy the illustrated entry to your notes and label all six fields. Model a replacement disk with another UUID. Explain how to detect the mismatch without editing the host configuration.</p><details><summary>Check your work</summary><p>The stored source no longer matches the device identifier. Check lsblk, declared mounts and active mounts separately. Keep a recovery console and tested configuration copy for any future live change.</p></details><p><a href="../labs/#week7">Week 7 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you review a new boot mount?</h3><blockquote>I’d confirm the source identifier, type and options, verify the proposed entry and rehearse both normal boot and missing-storage behaviour on a test VM.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Compare visible UUIDs with configuration. Which command fits?</p><button class="opt">findmnt --verify --verbose</button><button class="opt" data-right>lsblk -f</button><button class="opt">findmnt --fstab</button><div class="why" aria-live="polite">In the example, the result is “vdb1 ext4 UUID 1234-abcd”.</div></div>
+<div class="q"><p>2. Inspect configured filesystem entries. Which command fits?</p><button class="opt" data-right>findmnt --fstab</button><button class="opt">findmnt --verify --verbose</button><button class="opt">lsblk -f</button><div class="why" aria-live="polite">In the example, the result is “UUID=1234-abcd /srv/reports ext4 defaults 0 2”.</div></div>
+<div class="q"><p>3. Check the mount table for detectable problems. Which command fits?</p><button class="opt">lsblk -f</button><button class="opt">findmnt --fstab</button><button class="opt" data-right>findmnt --verify --verbose</button><div class="why" aria-live="polite">In the example, the result is “Example reports no parse errors”.</div></div>
+<div class="q"><p>4. What remains unproven after a syntax check?</p><button class="opt" data-right>Whether the device will be present at boot</button><button class="opt">The spelling shown in the file</button><button class="opt">How many fields are printed</button><div class="why" aria-live="polite">A future device failure can occur with valid configuration.</div></div>
+<div class="q"><p>5. Which sample result goes with lsblk -f?</p><button class="opt" data-right>vdb1 ext4 UUID 1234-abcd</button><button class="opt">Example reports no parse errors</button><button class="opt">UUID=1234-abcd /srv/reports ext4 defaults 0 2</button><div class="why" aria-live="polite">Compare visible UUIDs with configuration.</div></div>
+<div class="q"><p>6. Which sample result goes with findmnt --fstab?</p><button class="opt" data-right>UUID=1234-abcd /srv/reports ext4 defaults 0 2</button><button class="opt">Example reports no parse errors</button><button class="opt">vdb1 ext4 UUID 1234-abcd</button><div class="why" aria-live="polite">Inspect configured filesystem entries.</div></div>
+<div class="q"><p>7. Which sample result goes with findmnt --verify --verbose?</p><button class="opt" data-right>Example reports no parse errors</button><button class="opt">vdb1 ext4 UUID 1234-abcd</button><button class="opt">UUID=1234-abcd /srv/reports ext4 defaults 0 2</button><div class="why" aria-live="polite">Check the mount table for detectable problems.</div></div>
+<div class="q"><p>8. Review · Day 31. What does a larger virtual disk alone establish?</p><button class="opt" data-right>More capacity at the device layer</button><button class="opt">A larger mounted directory everywhere</button><button class="opt">Automatic filesystem growth</button><div class="why" aria-live="polite">Every intermediate layer has its own allocation.</div></div>
+<div class="q"><p>9. Review · Day 30. Which setting supports a missed calendar activation?</p><button class="opt">Type=oneshot</button><button class="opt">After=network.target</button><button class="opt" data-right>Persistent=true</button><div class="why" aria-live="polite">The timer can remember the previous trigger across downtime.</div></div>
+<div class="q"><p>10. Review · Day 29. Which event should be investigated first here?</p><button class="opt">The monitoring notification</button><button class="opt" data-right>Missing configuration</button><button class="opt">The last rate-limit message</button><div class="why" aria-live="polite">The earliest failure explains the subsequent retries.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card lab">
+      <h2>Week 7 project · Diagnose an exhausted data volume</h2>
+      <p>A writer fails on /srv/reports. Decide whether buying more capacity is the right first response using the two storage records.</p><pre><code>device blocks_free inodes_free mount
+vda2 900000 40000 /
+vdb1 320000 0 /srv/reports</code></pre><p><a href="../labs/#setup">Practice setup</a> · Use <code>week07</code>.</p><ol class="steps"><li>Use the supplied storage table to associate the failing path with the correct filesystem. Compare free blocks with available inodes.</li><li>Plan how to rank the responsible subdirectories by entry count. Avoid scanning the entire host unnecessarily.</li><li>Draft a retention decision for old queue entries. Include the owner who can confirm completed work and checks to run after any approved cleanup.</li></ol><form data-answer="vdb1"><label>Which device has exhausted its inode supply?<input required autocomplete="off"></label><button class="btn">Check answer</button><p role="status"></p></form><details><summary>Worked solution</summary><p>The more specific data mount has free blocks but zero free inodes. Confirm with df -i on the actual path and scope du --inodes to that volume. Stop the excessive producer first and verify a new test file can be created after authorised remediation.</p></details>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man5/fstab.5.html">fstab.5 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-34-disk-accounting-sparse-files-and-du.html">← Day 34: Disk accounting, sparse files and du</a>
+<a href="day-36-interfaces-addresses-and-subnet-boundaries.html">Day 36: Interfaces, addresses and subnet boundaries →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

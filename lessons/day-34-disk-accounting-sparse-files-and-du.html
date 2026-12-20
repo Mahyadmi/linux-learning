@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Mahyad Mirzabagheri">
+  <title>Day 34: Disk accounting, sparse files and du · Linux Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-34-disk-accounting-sparse-files-and-du">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Linux <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 7 · Day 34</p><h1>Disk accounting, sparse files and du</h1><div class="meta"><span class="badge">45–60 min study</span><span class="badge">Storage</span><span class="badge">Linux</span></div></section>    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A file’s logical length can exceed the storage actually allocated. Sparse regions read as zeros without requiring a data block for every byte. du normally estimates allocated usage while apparent size reports logical length.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture</h2>
+      <svg viewBox="0 0 360 250" role="img" aria-label="Create a new practice file with a logical length → Measure allocated filesystem space → Measure logical file length"><rect x="10" y="6" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="39" r="15" fill="#0f7b6c"/><text x="37" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="35" fill="#1b2333" font-size="15" font-weight="700">Create a new practice file with</text><text x="62" y="53" fill="#1b2333" font-size="15" font-weight="700">a logical length</text><path d="M180 73v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="91" width="340" height="66" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="37" cy="124" r="15" fill="#0f7b6c"/><text x="37" y="129" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="120" fill="#1b2333" font-size="15" font-weight="700">Measure allocated filesystem</text><text x="62" y="138" fill="#1b2333" font-size="15" font-weight="700">space</text><path d="M180 158v15m-5 -5l5 5 5 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="176" width="340" height="66" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="37" cy="209" r="15" fill="#1f8a4c"/><text x="37" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="214" fill="#1b2333" font-size="15" font-weight="700">Measure logical file length</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Command walkthrough</h2>
+      <p>These are worked examples with illustrative results. Read the exercise before running commands. Substitute your own paths and names in a disposable Linux VM.</p><h3>1. Create a new practice file with a logical length</h3><pre><code>truncate -s 16M sparse.demo</code></pre><p class="small">Example result</p><pre><code>16 MiB logical size</code></pre><h3>2. Measure allocated filesystem space</h3><pre><code>du -h sparse.demo</code></pre><p class="small">Example result</p><pre><code>0 or a small allocation</code></pre><h3>3. Measure logical file length</h3><pre><code>du -h --apparent-size sparse.demo</code></pre><p class="small">Example result</p><pre><code>16M</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>GNU stat reports the block count with %b and the unit size with %B. Multiply those values for an allocation estimate. An empty file has zero logical length. A sparse file can have a large logical length with very little allocated space.</p>
+    </section>
+
+    <section class="card">
+      <h2>Troubleshooting in a junior role</h2>
+      <p><strong>A backup copy of a tiny-looking VM file filled the destination.</strong></p><details><summary>Work through the diagnosis</summary><p>A copy tool that expands sparse holes writes the logical contents as ordinary blocks. Compare both size measures and test how the destination handles sparse files. Filesystem compression and shared extents can also complicate accounting. Plan capacity from a representative copy.</p></details>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home</h2>
+      <p>Allow 20–30 minutes. For a fresh practice directory, enter an interactive Bash shell and run the following first. Stop if setup fails. Use only the commands relevant to this exercise.</p><pre><code>work=$(mktemp -d) &amp;&amp; cd &quot;$work&quot; &amp;&amp; pwd</code></pre><p>In a fresh folder run the example using a new filename only. Inspect stat -c &#x27;%s %b&#x27; sparse.demo. Explain how a file can report 16777216 bytes with few allocated 512-byte units.</p><details><summary>Check your work</summary><p>The first number is logical length. The second counts allocated units. Holes can explain the difference even though reading the whole file returns the full logical length.</p></details><p><a href="../labs/#week7">Week 7 project and sample data</a></p>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <h3>How would you estimate space for a sparse backup?</h3><blockquote>I’d compare logical length and allocated blocks, then copy a representative sample using the planned backup tool and measure it on the destination.</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q"><p>1. Create a new practice file with a logical length. Which command fits?</p><button class="opt">du -h sparse.demo</button><button class="opt" data-right>truncate -s 16M sparse.demo</button><button class="opt">du -h --apparent-size sparse.demo</button><div class="why" aria-live="polite">In the example, the result is “16 MiB logical size”.</div></div>
+<div class="q"><p>2. Measure allocated filesystem space. Which command fits?</p><button class="opt">du -h --apparent-size sparse.demo</button><button class="opt">truncate -s 16M sparse.demo</button><button class="opt" data-right>du -h sparse.demo</button><div class="why" aria-live="polite">In the example, the result is “0 or a small allocation”.</div></div>
+<div class="q"><p>3. Measure logical file length. Which command fits?</p><button class="opt">du -h sparse.demo</button><button class="opt">truncate -s 16M sparse.demo</button><button class="opt" data-right>du -h --apparent-size sparse.demo</button><div class="why" aria-live="polite">In the example, the result is “16M”.</div></div>
+<div class="q"><p>4. Which measurement includes holes in file length?</p><button class="opt">Free inode count</button><button class="opt">Only allocated blocks</button><button class="opt" data-right>Apparent size</button><div class="why" aria-live="polite">Logical offsets span both holes and stored data.</div></div>
+<div class="q"><p>5. Which sample result goes with truncate -s 16M sparse.demo?</p><button class="opt">16M</button><button class="opt">0 or a small allocation</button><button class="opt" data-right>16 MiB logical size</button><div class="why" aria-live="polite">Create a new practice file with a logical length.</div></div>
+<div class="q"><p>6. Which sample result goes with du -h sparse.demo?</p><button class="opt">16 MiB logical size</button><button class="opt">16M</button><button class="opt" data-right>0 or a small allocation</button><div class="why" aria-live="polite">Measure allocated filesystem space.</div></div>
+<div class="q"><p>7. Which sample result goes with du -h --apparent-size sparse.demo?</p><button class="opt" data-right>16M</button><button class="opt">0 or a small allocation</button><button class="opt">16 MiB logical size</button><div class="why" aria-live="polite">Measure logical file length.</div></div>
+<div class="q"><p>8. Review · Day 32. Why can files vanish after a mount?</p><button class="opt">Mount merges both directories</button><button class="opt" data-right>Another tree covers their path</button><button class="opt">Mount always deletes old files</button><div class="why" aria-live="polite">Path lookup enters the attached filesystem.</div></div>
+<div class="q"><p>9. Review · Day 28. Why use Type=oneshot here?</p><button class="opt" data-right>The command finishes a finite task</button><button class="opt">It schedules daily execution</button><button class="opt">It keeps a server alive forever</button><div class="why" aria-live="polite">Completion of the command represents completion of the task.</div></div>
+<div class="q"><p>10. Review · Day 30. Which setting supports a missed calendar activation?</p><button class="opt" data-right>Persistent=true</button><button class="opt">Type=oneshot</button><button class="opt">After=network.target</button><div class="why" aria-live="polite">The timer can remember the previous trigger across downtime.</div></div>
+<p class="small score" aria-live="polite">0 of 10 answered</p><button class="btn secondary retry">Retry quiz</button>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul><li><a href="https://man7.org/linux/man-pages/man1/du.1.html">du.1 · man7.org</a></li><li><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash manual</a></li></ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+<a href="day-33-disk-blocks-inodes-and-capacity-alerts.html">← Day 33: Disk blocks, inodes and capacity alerts</a>
+<a href="day-35-persistent-mounts-and-fstab-validation.html">Day 35: Persistent mounts and fstab validation →</a>
+    </nav>
+  </main>
+  <footer>Linux Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
