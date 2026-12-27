@@ -149,3 +149,9 @@ details summary { cursor: pointer; font-weight: 600; }
 .lab input { display: block; width: 100%; box-sizing: border-box; margin: 10px 0; padding: 10px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); }
 [id^="week"], #setup { scroll-margin-top: 80px; }
 .opt { overflow-wrap: anywhere; }
+
+/* Mixed quiz page */
+.review-link { display: none; margin-top: 8px !important; font-weight: 400 !important; }
+.q.answered .review-link { display: block; }
+.check { display: flex; gap: 10px; align-items: center; margin: 12px 0 0; font-weight: 600; }
+.check input { width: 20px; height: 20px; flex: 0 0 20px; }
